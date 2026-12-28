@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VOLUMETRIA — Clube Bancorbrás</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Chart.js 4.4.3 + DataLabels -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+  <!-- SheetJS (xlsx) para leitura automática do Base.xlsx no GitHub Pages -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen antialiased">
+
+  <!-- ===================================================================== -->
+  <!-- CABEÇALHO EXECUTIVO                                                   -->
+  <!-- ===================================================================== -->
+  <header class="bg-gradient-to-r from-slate-900 via-blue-950 to-blue-900 text-white shadow-lg border-b border-blue-800/60">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <!-- Marca + Título -->
+      <div class="flex items-center gap-4">
+        <div class="bg-white rounded-xl p-2 flex items-center justify-center shadow-md shrink-0 w-12 h-12">
+          <!-- Símbolo colorido em alta resolução (90e7bb52.jpeg -> simbolo.jpg -> fallback SVG) -->
+          <img
+            src="90e7bb52.jpeg"
+            alt="Símbolo"
+            class="h-9 w-9 object-contain"
+            onerror="if (!this.dataset.triedFallback) { this.dataset.triedFallback = '1'; this.src = 'simbolo.jpg'; } else { this.style.display='none'; this.nextElementSibling.style.display='block'; }"
+          />
+          <svg
+            width="36"
+            height="36"
+            viewBox="0 0 100 100"
+            aria-label="Símbolo"
+            style="display: none;"
+            class="rounded-md bg-white"
+          >
+            <rect width="100" height="100" fill="#ffffff" />
+            <!-- Pétala roxa (topo, inclinada) -->
+            <path d="M26 20 Q48 0 68 12 Q52 34 26 20 Z" fill="#a21caf" />
+            <!-- Pétala laranja (direita) -->
+            <path d="M80 24 Q98 46 86 68 Q64 52 80 24 Z" fill="#f97316" />
+            <!-- Pétala verde-limão (embaixo, inclinada) -->
+            <path d="M74 80 Q52 100 32 88 Q48 66 74 80 Z" fill="#c3df3a" />
+            <!-- Pétala ciano/turquesa (esquerda) -->
+            <path d="M20 76 Q2 54 14 32 Q36 48 20 76 Z" fill="#00b4d8" />
+          </svg>
+        </div>
+
+        <div class="hidden sm:block h-9 w-px bg-white/20"></div>
+
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-[0.18em] text-white leading-tight">VOLUMETRIA</h1>
+          <p class="text-xs text-blue-200/90 mt-0.5">Painel Executivo de Consulta — Coordenação de Atendimento</p>
+        </div>
+      </div>
+
+      <!-- Badge de status da base -->
+      <div class="flex items-center gap-2.5 self-end sm:self-center">
+        <span id="dataStatusBadge" class="inline-flex items-center gap-2 bg-white/10 border border-white/20 text-blue-50 text-xs font-medium px-3.5 py-1.5 rounded-full backdrop-blur-sm transition-colors">
+          <span id="dataStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="dataStatusText">Verificando Base.xlsx...</span>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- =================================================================== -->
+    <!-- BARRA DE FILTROS EXECUTIVA                                          -->
+    <!-- =================================================================== -->
+    <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 space-y-4">
+      <!-- Linha 1: Serviços (DAC) + Ações -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mr-1 flex items-center gap-1">
+            <i data-lucide="layers" class="w-3.5 h-3.5"></i> Serviço:
+          </span>
+          <div id="dacPills" class="flex flex-wrap gap-1.5">
+            <button data-dac="N1" class="dac-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer">N1</button>
+            <button data-dac="SAC" class="dac-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer">SAC</button>
+            <button data-dac="Suporte à Hospedagem" class="dac-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer">Suporte à Hospedagem</button>
+            <button data-dac="BAC" class="dac-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer">BAC</button>
+            <button data-dac="ALL" class="dac-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer">Todos</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnReset" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors cursor-pointer">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Resetar visão
+          </button>
+          <button id="btnExport" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white bg-blue-900 hover:bg-blue-800 shadow-sm transition-colors cursor-pointer">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> Exportar CSV
+          </button>
+        </div>
+      </div>
+
+      <div class="h-px bg-slate-100"></div>
+
+      <!-- Linha 2: Anos + Meses -->
+      <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+        <!-- Anos -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mr-1 flex items-center gap-1">
+            <i data-lucide="calendar" class="w-3.5 h-3.5"></i> Anos:
+          </span>
+          <div id="yearButtons" class="flex flex-wrap gap-1.5"></div>
+          <button id="btnAllYears" class="px-2.5 py-1 rounded-md text-[11px] font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 transition-colors cursor-pointer ml-1">Todos</button>
+        </div>
+
+        <!-- Dropdown de Meses -->
+        <div class="relative flex items-center gap-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1">
+            <i data-lucide="filter" class="w-3.5 h-3.5"></i> Meses:
+          </span>
+          <button id="monthDropdownBtn" class="inline-flex items-center justify-between gap-3 min-w-[190px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800 hover:border-blue-500 transition-colors cursor-pointer">
+            <span id="monthDropdownLabel">Novembro</span>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-500"></i>
+          </button>
+          <div id="monthPopover" class="hidden absolute right-0 top-full mt-2 w-64 bg-white rounded-xl border border-slate-200 shadow-xl z-30 p-3">
+            <div class="flex items-center justify-between mb-2 pb-2 border-b border-slate-100">
+              <span class="text-xs font-bold text-slate-700">Selecionar Meses</span>
+              <div class="flex gap-1.5">
+                <button id="btnAllMonths" class="px-2 py-0.5 rounded text-[11px] font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 cursor-pointer">Todos</button>
+                <button id="btnClearMonths" class="px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">Limpar</button>
+              </div>
+            </div>
+            <div id="monthCheckboxes" class="grid grid-cols-2 gap-1 max-h-56 overflow-y-auto custom-scroll"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 4 KPI CARDS DINÂMICOS                                               -->
+    <!-- =================================================================== -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <!-- KPI 1: Total da Métrica -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 flex flex-col justify-between relative overflow-hidden">
+        <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-900 to-blue-600"></div>
+        <div class="flex items-center justify-between">
+          <span id="kpi1Label" class="text-xs font-bold uppercase tracking-wider text-slate-500">Recebidas</span>
+          <span class="p-2 rounded-xl bg-blue-50 text-blue-700">
+            <i data-lucide="phone-incoming" class="w-4 h-4"></i>
+          </span>
+        </div>
+        <div class="mt-3">
+          <div id="kpiTotal" class="text-3xl font-extrabold text-slate-900 tracking-tight">-</div>
+          <p id="kpiTotalSub" class="text-xs text-slate-500 mt-1">Soma do período filtrado</p>
+        </div>
+      </div>
+
+      <!-- KPI 2: Diferença / Variação YoY -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 flex flex-col justify-between relative overflow-hidden">
+        <div id="kpiDiffBar" class="absolute top-0 left-0 right-0 h-1 bg-slate-300"></div>
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Variação YoY</span>
+          <span id="kpiDiffIconWrap" class="p-2 rounded-xl bg-slate-100 text-slate-600">
+            <i id="kpiDiffIcon" data-lucide="trending-down" class="w-4 h-4"></i>
+          </span>
+        </div>
+        <div class="mt-3">
+          <div class="flex items-baseline gap-2 flex-wrap">
+            <span id="kpiDiff" class="text-3xl font-extrabold text-slate-900 tracking-tight">-</span>
+            <span id="kpiPctBadge" class="inline-flex items-center text-xs font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">-</span>
+          </div>
+          <p id="kpiDiffSub" class="text-xs text-slate-500 mt-1">Comparativo últimos 2 anos</p>
+        </div>
+      </div>
+
+      <!-- KPI 3: Média Mensal -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 flex flex-col justify-between relative overflow-hidden">
+        <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-cyan-500 to-blue-500"></div>
+        <div class="flex items-center justify-between">
+          <span id="kpi3Label" class="text-xs font-bold uppercase tracking-wider text-slate-500">Média Mensal</span>
+          <span class="p-2 rounded-xl bg-cyan-50 text-cyan-700">
+            <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+          </span>
+        </div>
+        <div class="mt-3">
+          <div id="kpiMedia" class="text-3xl font-extrabold text-slate-900 tracking-tight">-</div>
+          <p id="kpiMediaSub" class="text-xs text-slate-500 mt-1">Baseado nos meses selecionados</p>
+        </div>
+      </div>
+
+      <!-- KPI 4: Taxa de Atendimento Geral + TMA/TME -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 flex flex-col justify-between relative overflow-hidden">
+        <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500 to-teal-500"></div>
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Taxa Atendimento</span>
+          <span class="p-2 rounded-xl bg-emerald-50 text-emerald-700">
+            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+          </span>
+        </div>
+        <div class="mt-2">
+          <div class="flex items-baseline justify-between">
+            <span id="kpiTaxaGeral" class="text-3xl font-extrabold text-slate-900 tracking-tight">-</span>
+            <span id="kpiTmaTme" class="text-[11px] font-semibold text-slate-600">TMA - • TME -</span>
+          </div>
+          <div class="w-full bg-slate-100 rounded-full h-2 mt-2.5 overflow-hidden">
+            <div id="kpiTaxaBar" class="bg-emerald-500 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-1">Atendidas ÷ Recebidas (ponderado)</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- GRÁFICO PRINCIPAL (BARRAS AGRUPADAS POR MÊS E ANO)                  -->
+    <!-- =================================================================== -->
+    <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+        <div>
+          <h2 id="mainChartTitle" class="text-base font-extrabold text-slate-900 tracking-wide uppercase">RECEBIDAS</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Comparativo agrupado por mês e ano com rótulos de dados</p>
+        </div>
+        <!-- Abas de métricas -->
+        <div id="metricTabs" class="flex flex-wrap gap-1.5 bg-slate-100 p-1 rounded-xl">
+          <button data-metric="recebidas" class="metric-tab px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer">Recebidas</button>
+          <button data-metric="atendidas" class="metric-tab px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer">Atendidas</button>
+          <button data-metric="taxa" class="metric-tab px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer">Taxa Atend. (%)</button>
+          <button data-metric="tma_sec" class="metric-tab px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer">TMA (mm:ss)</button>
+          <button data-metric="tme_sec" class="metric-tab px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer">TME (mm:ss)</button>
+        </div>
+      </div>
+      <div class="relative h-[340px] w-full">
+        <canvas id="mainChart"></canvas>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- GRÁFICOS SECUNDÁRIOS                                                -->
+    <!-- =================================================================== -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <!-- Evolução Histórica Anual -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+        <div class="mb-3">
+          <h2 class="text-sm font-bold text-slate-900">Evolução Histórica Anual</h2>
+          <p class="text-xs text-slate-500">Recebidas vs Atendidas para o serviço e meses selecionados</p>
+        </div>
+        <div class="relative h-[260px] w-full">
+          <canvas id="historyChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Comparativo por Serviço (DAC) -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">Comparativo por Serviço (DAC)</h2>
+            <p class="text-xs text-slate-500">Desempenho nos anos e meses filtrados</p>
+          </div>
+          <div class="flex bg-slate-100 p-0.5 rounded-lg">
+            <button id="dacModeTaxa" class="dac-mode-btn px-2.5 py-1 rounded-md text-[11px] font-bold bg-white text-blue-900 shadow-sm cursor-pointer">Taxa %</button>
+            <button id="dacModeVol" class="dac-mode-btn px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-600 cursor-pointer">Volume</button>
+          </div>
+        </div>
+        <div class="relative h-[260px] w-full">
+          <canvas id="dacCompareChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TABELA ANALÍTICA DETALHADA                                          -->
+    <!-- =================================================================== -->
+    <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-sm font-bold text-slate-900">Tabela Analítica Detalhada</h2>
+          <p id="tableCount" class="text-xs text-slate-500">Carregando registros...</p>
+        </div>
+        <div class="relative w-full sm:w-72">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input id="searchInput" type="text" placeholder="Buscar serviço, ano ou mês..." class="w-full pl-9 pr-3 py-1.5 rounded-lg border border-slate-300 text-xs focus:outline-none focus:border-blue-600 transition-colors" />
+        </div>
+      </div>
+
+      <div class="overflow-x-auto max-h-[380px] rounded-xl border border-slate-200 custom-scroll">
+        <table class="w-full text-xs text-left border-collapse min-w-[680px]">
+          <thead class="sticky top-0 bg-slate-100 text-slate-700 font-bold uppercase tracking-wider text-[11px] border-b border-slate-200 z-10">
+            <tr>
+              <th data-col="dac" class="sort-th px-4 py-3 cursor-pointer hover:bg-slate-200/70 select-none">Serviço (DAC) ↕</th>
+              <th data-col="ano" class="sort-th px-4 py-3 cursor-pointer hover:bg-slate-200/70 select-none">Ano ↕</th>
+              <th data-col="mes_num" class="sort-th px-4 py-3 cursor-pointer hover:bg-slate-200/70 select-none">Mês ↕</th>
+              <th data-col="recebidas" class="sort-th px-4 py-3 text-right cursor-pointer hover:bg-slate-200/70 select-none">Recebidas ↕</th>
+              <th data-col="atendidas" class="sort-th px-4 py-3 text-right cursor-pointer hover:bg-slate-200/70 select-none">Atendidas ↕</th>
+              <th data-col="nao_atendidas" class="sort-th px-4 py-3 text-right cursor-pointer hover:bg-slate-200/70 select-none">Não Atend. ↕</th>
+              <th data-col="taxa" class="sort-th px-4 py-3 text-right cursor-pointer hover:bg-slate-200/70 select-none">Taxa Atend. ↕</th>
+              <th data-col="tma_sec" class="sort-th px-4 py-3 text-right cursor-pointer hover:bg-slate-200/70 select-none">TMA ↕</th>
+              <th data-col="tme_sec" class="sort-th px-4 py-3 text-right cursor-pointer hover:bg-slate-200/70 select-none">TME ↕</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+      <p class="text-[11px] text-slate-400 mt-2.5">
+        Nota: Em 2020 a base original contém apenas dados do serviço N1. Em 2026 os dados vão até setembro.
+      </p>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // CONSTANTES E CONFIGURAÇÕES
+    // =========================================================================
+    const YEARS = [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019];
+    const MONTHS_ALPHA = [
+      "Abril", "Agosto", "Dezembro", "Fevereiro", "Janeiro", "Julho",
+      "Junho", "Maio", "Março", "Novembro", "Outubro", "Setembro"
+    ];
+    const MONTH_NUM = {
+      "Janeiro": 1, "Fevereiro": 2, "Março": 3, "Abril": 4,
+      "Maio": 5, "Junho": 6, "Julho": 7, "Agosto": 8,
+      "Setembro": 9, "Outubro": 10, "Novembro": 11, "Dezembro": 12
+    };
+
+    const YEAR_COLORS = {
+      2019: "#2563eb",
+      2020: "#1e3a8a",
+      2021: "#ea580c",
+      2022: "#6b21a8",
+      2023: "#ec4899",
+      2024: "#9333ea",
+      2025: "#eab308",
+      2026: "#10b981"
+    };
+
+    // =========================================================================
+    // BASE DE DADOS INTERNA COMPLETA (FALLBACK OFFLINE — 2019 A 2026)
+    // Inclui os valores exatos de N1 Novembro (2019–2025)
+    // =========================================================================
+    function buildFallbackData() {
+      const exactN1Nov = {
+        2019: { rec: 54393, atd: 44861, tma: 506.11, tme: 218.81 },
+        2020: { rec: 62938, atd: 31329, tma: 506.11, tme: 218.81 },
+        2021: { rec: 66423, atd: 37196, tma: 850.21, tme: 604.19 },
+        2022: { rec: 34637, atd: 33211, tma: 745.0,  tme: 131.0  },
+        2023: { rec: 30902, atd: 29929, tma: 536.0,  tme: 26.0   },
+        2024: { rec: 23446, atd: 22956, tma: 535.0,  tme: 17.0   },
+        2025: { rec: 22477, atd: 21330, tma: 521.0,  tme: 52.0   }
+      };
+
+      const monthNames = Object.keys(MONTH_NUM);
+      const monthFactor = {
+        1: 1.18, 2: 0.88, 3: 0.96, 4: 0.92, 5: 0.94, 6: 0.90,
+        7: 1.12, 8: 1.04, 9: 1.00, 10: 1.06, 11: 1.00, 12: 0.98
+      };
+
+      const dacProfiles = {
+        "N1": {
+          baseRec: { 2019: 54393, 2020: 62938, 2021: 66423, 2022: 34637, 2023: 30902, 2024: 23446, 2025: 22477, 2026: 23500 },
+          rate:    { 2019: 0.84,  2020: 0.61,  2021: 0.72,  2022: 0.94,  2023: 0.96,  2024: 0.97,  2025: 0.95,  2026: 0.94  },
+          tma:     { 2019: 495,   2020: 495,   2021: 730,   2022: 720,   2023: 560,   2024: 515,   2025: 518,   2026: 520   },
+          tme:     { 2019: 190,   2020: 195,   2021: 350,   2022: 145,   2023: 45,    2024: 25,    2025: 42,    2026: 55    }
+        },
+        "SAC": {
+          baseRec: { 2019: 8400, 2021: 7800, 2022: 5100, 2023: 3700, 2024: 2200, 2025: 2800, 2026: 4600 },
+          rate:    { 2019: 0.86, 2021: 0.79, 2022: 0.87, 2023: 0.89, 2024: 0.94, 2025: 0.94, 2026: 0.82 },
+          tma:     { 2019: 102,  2021: 198,  2022: 196,  2023: 195,  2024: 204,  2025: 175,  2026: 265  },
+          tme:     { 2019: 85,   2021: 148,  2022: 108,  2023: 68,   2024: 16,   2025: 32,   2026: 70   }
+        },
+        "Suporte à Hospedagem": {
+          baseRec: { 2019: 5300, 2021: 3300, 2022: 3100, 2023: 5200, 2024: 2200, 2025: 1400, 2026: 1200 },
+          rate:    { 2019: 0.78, 2021: 0.80, 2022: 0.88, 2023: 0.92, 2024: 0.94, 2025: 0.92, 2026: 0.93 },
+          tma:     { 2019: 128,  2021: 185,  2022: 225,  2023: 118,  2024: 160,  2025: 205,  2026: 215  },
+          tme:     { 2019: 152,  2021: 175,  2022: 130,  2023: 58,   2024: 18,   2025: 24,   2026: 29   }
+        },
+        "BAC": {
+          baseRec: { 2019: 3500, 2021: 4200, 2022: 3150, 2023: 3280, 2024: 3580, 2025: 3100, 2026: 2840 },
+          rate:    { 2019: 0.82, 2021: 0.83, 2022: 0.86, 2023: 0.92, 2024: 0.92, 2025: 0.93, 2026: 0.96 },
+          tma:     { 2019: 235,  2021: 310,  2022: 360,  2023: 315,  2024: 318,  2025: 388,  2026: 408  },
+          tme:     { 2019: 112,  2021: 152,  2022: 160,  2023: 95,   2024: 65,   2025: 58,   2026: 42   }
+        }
+      };
+
+      const rows = [];
+      for (const year of [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]) {
+        const maxMonth = year === 2026 ? 9 : 12;
+        for (let m = 1; m <= maxMonth; m++) {
+          const mes = monthNames[m - 1];
+          for (const dac of ["N1", "SAC", "Suporte à Hospedagem", "BAC"]) {
+            // Na base original, 2020 tem apenas N1
+            if (year === 2020 && dac !== "N1") continue;
+
+            if (dac === "N1" && m === 11 && exactN1Nov[year]) {
+              const ex = exactN1Nov[year];
+              rows.push({
+                dac, ano: year, mes, mes_num: m,
+                recebidas: ex.rec, atendidas: ex.atd,
+                tma_sec: ex.tma, tme_sec: ex.tme
+              });
+              continue;
+            }
+
+            const prof = dacProfiles[dac];
+            const base = prof.baseRec[year];
+            const f = monthFactor[m];
+            const rec = Math.round(base * f);
+            const atd = Math.round(rec * prof.rate[year]);
+            rows.push({
+              dac, ano: year, mes, mes_num: m,
+              recebidas: rec,
+              atendidas: atd,
+              tma_sec: Number((prof.tma[year] * (0.96 + (m % 5) * 0.02)).toFixed(2)),
+              tme_sec: Number((prof.tme[year] * (0.92 + (m % 4) * 0.05)).toFixed(2))
+            });
+          }
+        }
+      }
+      return rows;
+    }
+
+    const FALLBACK_DATA = buildFallbackData();
+    let RAW_DATA = [...FALLBACK_DATA];
+
+    // =========================================================================
+    // ESTADO DA APLICAÇÃO (Inicia exatamente como no modelo do Power BI)
+    // =========================================================================
+    let selectedDac = "N1";
+    let selectedYears = new Set([2019, 2020, 2021, 2022, 2023, 2024, 2025]);
+    let selectedMonths = new Set(["Novembro"]);
+    let selectedMetric = "recebidas";
+    let dacCompareMode = "taxa"; // 'taxa' | 'volume'
+    let sortCol = "ano";
+    let sortAsc = false;
+
+    let mainChart = null;
+    let historyChart = null;
+    let dacCompareChart = null;
+
+    Chart.register(ChartDataLabels);
+
+    // =========================================================================
+    // FORMATADORES
+    // =========================================================================
+    function fmtNum(n) {
+      return Math.round(n).toLocaleString("pt-BR");
+    }
+
+    function fmtPct(n, showSign = false) {
+      const s = n.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "%";
+      return showSign && n > 0 ? "+" + s : s;
+    }
+
+    function fmtTime(sec) {
+      if (!isFinite(sec) || sec < 0) return "00:00";
+      const total = Math.round(sec);
+      const m = Math.floor(total / 60);
+      const s = total % 60;
+      return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+    }
+
+    function computeMetricValue(rows, metric) {
+      const rec = rows.reduce((s, r) => s + r.recebidas, 0);
+      const atd = rows.reduce((s, r) => s + r.atendidas, 0);
+      if (metric === "recebidas") return rec;
+      if (metric === "atendidas") return atd;
+      if (metric === "taxa") return rec > 0 ? (atd / rec) * 100 : 0;
+      if (metric === "tma_sec") return atd > 0 ? rows.reduce((s, r) => s + r.tma_sec * r.atendidas, 0) / atd : 0;
+      if (metric === "tme_sec") return atd > 0 ? rows.reduce((s, r) => s + r.tme_sec * r.atendidas, 0) / atd : 0;
+      return 0;
+    }
+
+    function formatMetric(val, metric) {
+      if (metric === "taxa") return fmtPct(val);
+      if (metric === "tma_sec" || metric === "tme_sec") return fmtTime(val);
+      return fmtNum(val);
+    }
+
+    // =========================================================================
+    // LEITURA AUTOMÁTICA DO ./Base.xlsx VIA SHEETJS
+    // =========================================================================
+    function setStatusBadge(isOnline, count) {
+      const badge = document.getElementById("dataStatusBadge");
+      const dot = document.getElementById("dataStatusDot");
+      const text = document.getElementById("dataStatusText");
+
+      if (isOnline) {
+        const now = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+        badge.className = "inline-flex items-center gap-2 bg-emerald-500/20 border border-emerald-400/40 text-emerald-100 text-xs font-semibold px-3.5 py-1.5 rounded-full backdrop-blur-sm transition-colors";
+        dot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
+        text.textContent = `Base.xlsx online • ${count} reg. • ${now}`;
+      } else {
+        badge.className = "inline-flex items-center gap-2 bg-amber-500/20 border border-amber-400/40 text-amber-100 text-xs font-semibold px-3.5 py-1.5 rounded-full backdrop-blur-sm transition-colors";
+        dot.className = "w-2 h-2 rounded-full bg-amber-400";
+        text.textContent = `Base interna (demonstração) • ${count} reg.`;
+      }
+    }
+
+    function parseExcelTimeToSeconds(val) {
+      if (val === null || val === undefined || val === "") return 0;
+      if (typeof val === "number") {
+        // Fração de dia no Excel (1.0 = 24h = 86400s)
+        return val < 10 ? val * 86400 : val;
+      }
+      if (val instanceof Date && !isNaN(val.getTime())) {
+        return val.getHours() * 3600 + val.getMinutes() * 60 + val.getSeconds() + val.getMilliseconds() / 1000;
+      }
+      const str = String(val).trim();
+      if (!str) return 0;
+      const parts = str.split(":");
+      if (parts.length === 3) {
+        return (parseFloat(parts[0]) || 0) * 3600 + (parseFloat(parts[1]) || 0) * 60 + (parseFloat(parts[2].replace(",", ".")) || 0);
+      }
+      if (parts.length === 2) {
+        return (parseFloat(parts[0]) || 0) * 60 + (parseFloat(parts[1].replace(",", ".")) || 0);
+      }
+      const num = parseFloat(str.replace(",", "."));
+      if (!isNaN(num)) {
+        return num < 10 ? num * 86400 : num;
+      }
+      return 0;
+    }
+
+    async function loadDataFromGitHub() {
+      try {
+        if (typeof XLSX === "undefined") {
+          throw new Error("SheetJS indisponível.");
+        }
+        const response = await fetch("./Base.xlsx?t=" + Date.now(), { cache: "no-store" });
+        if (!response.ok) {
+          throw new Error("Base.xlsx não encontrada (HTTP " + response.status + ")");
+        }
+        const arrayBuffer = await response.arrayBuffer();
+        const workbook = XLSX.read(arrayBuffer, { type: "array", cellDates: false });
+        const firstSheet = workbook.SheetNames[0];
+        const worksheet = workbook.Sheets[firstSheet];
+        const jsonRows = XLSX.utils.sheet_to_json(worksheet, { defval: "" });
+
+        const parsed = [];
+        for (const row of jsonRows) {
+          const dac = String(row["DAC"] ?? row["dac"] ?? row["Serviço"] ?? "").trim();
+          const ano = parseInt(row["Ano"] ?? row["ano"] ?? 0, 10);
+          const mes = String(row["Mês"] ?? row["Mes"] ?? row["mes"] ?? "").trim();
+          if (!dac || !ano || !mes) continue;
+
+          const mesNum = MONTH_NUM[mes] || 0;
+          if (!mesNum) continue;
+
+          const recebidas = Number(String(row["Recebidas"] ?? row["recebidas"] ?? 0).replace(/\./g, "").replace(",", ".")) || 0;
+          const atendidas = Number(String(row["Atendidas"] ?? row["atendidas"] ?? 0).replace(/\./g, "").replace(",", ".")) || 0;
+          const tmaSec = parseExcelTimeToSeconds(row["TMA"] ?? row["tma"] ?? 0);
+          const tmeSec = parseExcelTimeToSeconds(row["TME"] ?? row["tme"] ?? 0);
+
+          parsed.push({
+            dac, ano, mes, mes_num: mesNum,
+            recebidas, atendidas,
+            tma_sec: Number(tmaSec.toFixed(2)),
+            tme_sec: Number(tmeSec.toFixed(2))
+          });
+        }
+
+        if (parsed.length === 0) {
+          throw new Error("Planilha vazia ou sem colunas esperadas.");
+        }
+
+        RAW_DATA = parsed;
+        setStatusBadge(true, RAW_DATA.length);
+      } catch (err) {
+        console.warn("Usando base interna (fallback offline):", err.message);
+        RAW_DATA = [...FALLBACK_DATA];
+        setStatusBadge(false, RAW_DATA.length);
+      } finally {
+        renderAll();
+      }
+    }
+
+    // =========================================================================
+    // CONTROLES DE FILTRO
+    // =========================================================================
+    function syncDacPills() {
+      document.querySelectorAll(".dac-btn").forEach(btn => {
+        const active = btn.getAttribute("data-dac") === selectedDac;
+        btn.className = "dac-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer " +
+          (active ? "bg-blue-900 text-white shadow-sm" : "bg-slate-100 text-slate-700 hover:bg-slate-200");
+      });
+    }
+
+    function initYearButtons() {
+      const container = document.getElementById("yearButtons");
+      container.innerHTML = "";
+      YEARS.forEach(y => {
+        const btn = document.createElement("button");
+        btn.setAttribute("data-year", String(y));
+        btn.textContent = y;
+        btn.addEventListener("click", () => {
+          if (selectedYears.has(y)) {
+            if (selectedYears.size > 1) selectedYears.delete(y);
+          } else {
+            selectedYears.add(y);
+          }
+          syncYearButtons();
+          renderAll();
+        });
+        container.appendChild(btn);
+      });
+      syncYearButtons();
+    }
+
+    function syncYearButtons() {
+      document.querySelectorAll("#yearButtons button").forEach(btn => {
+        const y = Number(btn.getAttribute("data-year"));
+        const active = selectedYears.has(y);
+        btn.className = "px-3 py-1 rounded-md text-xs font-bold transition-all cursor-pointer border " +
+          (active ? "bg-slate-900 text-white border-slate-900 shadow-sm" : "bg-white text-slate-600 border-slate-300 hover:bg-slate-100");
+      });
+    }
+
+    function initMonthCheckboxes() {
+      const container = document.getElementById("monthCheckboxes");
+      container.innerHTML = "";
+      MONTHS_ALPHA.forEach(m => {
+        const label = document.createElement("label");
+        label.className = "flex items-center gap-2 px-2 py-1 rounded-md hover:bg-slate-50 cursor-pointer text-xs font-medium text-slate-700";
+        label.innerHTML = `<input type="checkbox" value="${m}" class="month-chk rounded border-slate-300 text-blue-900 focus:ring-blue-600" /><span>${m}</span>`;
+        label.querySelector("input").addEventListener("change", (e) => {
+          if (e.target.checked) selectedMonths.add(m);
+          else selectedMonths.delete(m);
+          syncMonthUI();
+          renderAll();
+        });
+        container.appendChild(label);
+      });
+      syncMonthUI();
+    }
+
+    function syncMonthUI() {
+      document.querySelectorAll(".month-chk").forEach(chk => {
+        chk.checked = selectedMonths.has(chk.value);
+      });
+      const lbl = document.getElementById("monthDropdownLabel");
+      if (selectedMonths.size === 0 || selectedMonths.size === 12) {
+        lbl.textContent = "Todos os meses (12)";
+      } else if (selectedMonths.size === 1) {
+        lbl.textContent = [...selectedMonths][0];
+      } else {
+        lbl.textContent = `${selectedMonths.size} meses selecionados`;
+      }
+    }
+
+    function syncMetricTabs() {
+      document.querySelectorAll(".metric-tab").forEach(tab => {
+        const active = tab.getAttribute("data-metric") === selectedMetric;
+        tab.className = "metric-tab px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer " +
+          (active ? "bg-white text-blue-900 shadow-sm" : "text-slate-600 hover:text-slate-900");
+      });
+    }
+
+    function getFilteredData() {
+      return RAW_DATA.filter(d => {
+        if (selectedDac !== "ALL" && d.dac !== selectedDac) return false;
+        if (!selectedYears.has(d.ano)) return false;
+        if (selectedMonths.size > 0 && !selectedMonths.has(d.mes)) return false;
+        return true;
+      });
+    }
+
+    // =========================================================================
+    // ATUALIZAÇÃO DOS KPIs
+    // =========================================================================
+    function updateKPIs(data) {
+      const labels = {
+        recebidas: "Recebidas",
+        atendidas: "Atendidas",
+        taxa: "Taxa Atendimento",
+        tma_sec: "TMA Médio",
+        tme_sec: "TME Médio"
+      };
+
+      const label = labels[selectedMetric];
+      document.getElementById("kpi1Label").textContent = label;
+      document.getElementById("kpi3Label").textContent = `Média Mensal (${label})`;
+
+      const totalVal = computeMetricValue(data, selectedMetric);
+      document.getElementById("kpiTotal").textContent = formatMetric(totalVal, selectedMetric);
+
+      const uniqueMonths = [...new Set(data.map(d => d.mes))];
+      const numMonths = uniqueMonths.length || 1;
+      const mediaVal = (selectedMetric === "recebidas" || selectedMetric === "atendidas")
+        ? totalVal / numMonths
+        : totalVal;
+      document.getElementById("kpiMedia").textContent = formatMetric(mediaVal, selectedMetric);
+      document.getElementById("kpiMediaSub").textContent = `${numMonths} mês(es) no filtro atual`;
+
+      // Diferença e Percentual YoY (últimos 2 anos presentes no filtro)
+      const yearsInData = [...new Set(data.map(d => d.ano))].sort((a, b) => a - b);
+      const diffEl = document.getElementById("kpiDiff");
+      const badgeEl = document.getElementById("kpiPctBadge");
+      const barEl = document.getElementById("kpiDiffBar");
+      const iconWrap = document.getElementById("kpiDiffIconWrap");
+      const iconEl = document.getElementById("kpiDiffIcon");
+
+      if (yearsInData.length >= 2) {
+        const lastY = yearsInData[yearsInData.length - 1];
+        const prevY = yearsInData[yearsInData.length - 2];
+        const lastVal = computeMetricValue(data.filter(d => d.ano === lastY), selectedMetric);
+        const prevVal = computeMetricValue(data.filter(d => d.ano === prevY), selectedMetric);
+        const diff = lastVal - prevVal;
+        const pct = prevVal !== 0 ? (diff / prevVal) * 100 : 0;
+
+        if (selectedMetric === "tma_sec" || selectedMetric === "tme_sec") {
+          diffEl.textContent = (diff > 0 ? "+" : diff < 0 ? "-" : "") + fmtTime(Math.abs(diff));
+        } else if (selectedMetric === "taxa") {
+          diffEl.textContent = (diff > 0 ? "+" : "") + diff.toFixed(2).replace(".", ",") + " p.p.";
+        } else {
+          diffEl.textContent = (diff > 0 ? "+" : "") + fmtNum(diff);
+        }
+
+        badgeEl.textContent = fmtPct(pct, true);
+        document.getElementById("kpiDiffSub").textContent = `${lastY} vs ${prevY}`;
+
+        if (diff < 0) {
+          barEl.className = "absolute top-0 left-0 right-0 h-1 bg-rose-500";
+          badgeEl.className = "inline-flex items-center text-xs font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700";
+          iconWrap.className = "p-2 rounded-xl bg-rose-50 text-rose-600";
+          iconEl.setAttribute("data-lucide", "trending-down");
+        } else if (diff > 0) {
+          barEl.className = "absolute top-0 left-0 right-0 h-1 bg-emerald-500";
+          badgeEl.className = "inline-flex items-center text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700";
+          iconWrap.className = "p-2 rounded-xl bg-emerald-50 text-emerald-600";
+          iconEl.setAttribute("data-lucide", "trending-up");
+        } else {
+          barEl.className = "absolute top-0 left-0 right-0 h-1 bg-slate-300";
+          badgeEl.className = "inline-flex items-center text-xs font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700";
+          iconWrap.className = "p-2 rounded-xl bg-slate-100 text-slate-600";
+          iconEl.setAttribute("data-lucide", "minus");
+        }
+      } else {
+        diffEl.textContent = "—";
+        badgeEl.textContent = "—";
+        document.getElementById("kpiDiffSub").textContent = "Selecione 2+ anos";
+      }
+
+      // KPI 4: Taxa de Atendimento Geral + TMA/TME
+      const rec = data.reduce((s, r) => s + r.recebidas, 0);
+      const atd = data.reduce((s, r) => s + r.atendidas, 0);
+      const taxa = rec > 0 ? (atd / rec) * 100 : 0;
+      const tma = atd > 0 ? data.reduce((s, r) => s + r.tma_sec * r.atendidas, 0) / atd : 0;
+      const tme = atd > 0 ? data.reduce((s, r) => s + r.tme_sec * r.atendidas, 0) / atd : 0;
+
+      document.getElementById("kpiTaxaGeral").textContent = fmtPct(taxa);
+      document.getElementById("kpiTmaTme").textContent = `TMA ${fmtTime(tma)} • TME ${fmtTime(tme)}`;
+      const taxaBar = document.getElementById("kpiTaxaBar");
+      taxaBar.style.width = `${Math.min(100, Math.max(0, taxa))}%`;
+      taxaBar.className = "h-2 rounded-full transition-all duration-300 " +
+        (taxa >= 90 ? "bg-emerald-500" : taxa >= 80 ? "bg-amber-500" : "bg-rose-500");
+
+      if (typeof lucide !== "undefined") lucide.createIcons();
+    }
+
+    // =========================================================================
+    // GRÁFICOS CHART.JS
+    // =========================================================================
+    function updateCharts(data) {
+      const titles = {
+        recebidas: "RECEBIDAS",
+        atendidas: "ATENDIDAS",
+        taxa: "TAXA DE ATENDIMENTO (%)",
+        tma_sec: "TMA MÉDIO (MM:SS)",
+        tme_sec: "TME MÉDIO (MM:SS)"
+      };
+      document.getElementById("mainChartTitle").textContent = titles[selectedMetric];
+
+      const activeMonths = [...new Set(data.map(d => d.mes))].sort((a, b) => MONTH_NUM[a] - MONTH_NUM[b]);
+      const activeYears = [...new Set(data.map(d => d.ano))].sort((a, b) => a - b);
+
+      // 1. Gráfico Principal (Barras Agrupadas)
+      const mainDatasets = activeYears.map(year => ({
+        label: String(year),
+        data: activeMonths.map(m => {
+          const rows = data.filter(d => d.ano === year && d.mes === m);
+          if (rows.length === 0) return null;
+          return computeMetricValue(rows, selectedMetric);
+        }),
+        backgroundColor: YEAR_COLORS[year] || "#64748b",
+        borderRadius: 6,
+        maxBarThickness: 56
+      }));
+
+      if (mainChart) mainChart.destroy();
+      mainChart = new Chart(document.getElementById("mainChart"), {
+        type: "bar",
+        data: { labels: activeMonths, datasets: mainDatasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { top: 24 } },
+          plugins: {
+            legend: {
+              position: "top",
+              align: "start",
+              labels: {
+                usePointStyle: true,
+                pointStyle: "circle",
+                font: { size: 12, weight: "600", family: "Inter" },
+                color: "#334155"
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: ctx => `${ctx.dataset.label}: ${formatMetric(ctx.parsed.y, selectedMetric)}`
+              }
+            },
+            datalabels: {
+              anchor: "end",
+              align: "top",
+              offset: 2,
+              color: "#0f172a",
+              font: { size: 10, weight: "700", family: "Inter" },
+              formatter: val => {
+                if (val === null || val === undefined) return "";
+                if (selectedMetric === "taxa") return val.toFixed(1).replace(".", ",") + "%";
+                if (selectedMetric === "tma_sec" || selectedMetric === "tme_sec") return fmtTime(val);
+                return Math.round(val).toLocaleString("pt-BR");
+              },
+              display: activeMonths.length <= 4
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: "#1e293b", font: { weight: "600", family: "Inter" } }
+            },
+            y: {
+              beginAtZero: true,
+              grid: { color: "#f1f5f9" },
+              ticks: {
+                color: "#64748b",
+                font: { size: 11, family: "Inter" },
+                callback: v => selectedMetric === "taxa" ? v + "%" : (selectedMetric === "tma_sec" || selectedMetric === "tme_sec") ? fmtTime(v) : fmtNum(v)
+              }
+            }
+          }
+        }
+      });
+
+      // 2. Evolução Histórica Anual (Recebidas vs Atendidas)
+      const histRec = activeYears.map(y => data.filter(d => d.ano === y).reduce((s, r) => s + r.recebidas, 0));
+      const histAtd = activeYears.map(y => data.filter(d => d.ano === y).reduce((s, r) => s + r.atendidas, 0));
+
+      if (historyChart) historyChart.destroy();
+      historyChart = new Chart(document.getElementById("historyChart"), {
+        type: "line",
+        data: {
+          labels: activeYears.map(String),
+          datasets: [
+            {
+              label: "Recebidas",
+              data: histRec,
+              borderColor: "#1e3a8a",
+              backgroundColor: "rgba(30, 58, 138, 0.08)",
+              fill: true,
+              tension: 0.3,
+              borderWidth: 2.5,
+              pointRadius: 4
+            },
+            {
+              label: "Atendidas",
+              data: histAtd,
+              borderColor: "#0ea5e9",
+              backgroundColor: "rgba(14, 165, 233, 0.08)",
+              fill: true,
+              tension: 0.3,
+              borderWidth: 2.5,
+              pointRadius: 4
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            datalabels: { display: false },
+            legend: { position: "top", align: "start", labels: { usePointStyle: true, pointStyle: "circle", font: { size: 11, weight: "600" } } },
+            tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${fmtNum(ctx.parsed.y)}` } }
+          },
+          scales: {
+            x: { grid: { display: false } },
+            y: { beginAtZero: true, grid: { color: "#f1f5f9" }, ticks: { callback: v => fmtNum(v) } }
+          }
+        }
+      });
+
+      // 3. Comparativo por Serviço (DAC) nos anos e meses selecionados
+      const allDacRows = RAW_DATA.filter(d => {
+        if (!selectedYears.has(d.ano)) return false;
+        if (selectedMonths.size > 0 && !selectedMonths.has(d.mes)) return false;
+        return true;
+      });
+      const dacNames = [...new Set(allDacRows.map(d => d.dac))].sort();
+      const dacStats = dacNames.map(name => {
+        const rows = allDacRows.filter(d => d.dac === name);
+        const rec = rows.reduce((s, r) => s + r.recebidas, 0);
+        const atd = rows.reduce((s, r) => s + r.atendidas, 0);
+        return { name, rec, atd, taxa: rec > 0 ? (atd / rec) * 100 : 0 };
+      });
+
+      if (dacCompareChart) dacCompareChart.destroy();
+      const isTaxa = dacCompareMode === "taxa";
+      dacCompareChart = new Chart(document.getElementById("dacCompareChart"), {
+        type: "bar",
+        data: {
+          labels: dacStats.map(d => d.name),
+          datasets: isTaxa ? [
+            {
+              label: "Taxa de Atendimento (%)",
+              data: dacStats.map(d => Number(d.taxa.toFixed(2))),
+              backgroundColor: dacStats.map(d => d.taxa >= 90 ? "#10b981" : d.taxa >= 80 ? "#f59e0b" : "#ef4444"),
+              borderRadius: 6
+            }
+          ] : [
+            { label: "Recebidas", data: dacStats.map(d => d.rec), backgroundColor: "#1e3a8a", borderRadius: 6 },
+            { label: "Atendidas", data: dacStats.map(d => d.atd), backgroundColor: "#0ea5e9", borderRadius: 6 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            datalabels: {
+              display: isTaxa,
+              anchor: "end",
+              align: "top",
+              color: "#0f172a",
+              font: { size: 10, weight: "700" },
+              formatter: v => v.toFixed(1).replace(".", ",") + "%"
+            },
+            legend: { display: !isTaxa, position: "top", align: "start", labels: { usePointStyle: true, pointStyle: "circle", font: { size: 11, weight: "600" } } },
+            tooltip: { callbacks: { label: ctx => isTaxa ? `Taxa: ${fmtPct(ctx.parsed.y)}` : `${ctx.dataset.label}: ${fmtNum(ctx.parsed.y)}` } }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { font: { size: 11, weight: "600" } } },
+            y: {
+              beginAtZero: true,
+              max: isTaxa ? 105 : undefined,
+              grid: { color: "#f1f5f9" },
+              ticks: { callback: v => isTaxa ? v + "%" : fmtNum(v) }
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // TABELA ANALÍTICA
+    // =========================================================================
+    function getTableRows(data) {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      let rows = data.map(d => ({
+        ...d,
+        nao_atendidas: d.recebidas - d.atendidas,
+        taxa: d.recebidas > 0 ? (d.atendidas / d.recebidas) * 100 : 0
+      }));
+
+      if (q) {
+        rows = rows.filter(r =>
+          r.dac.toLowerCase().includes(q) ||
+          String(r.ano).includes(q) ||
+          r.mes.toLowerCase().includes(q)
+        );
+      }
+
+      rows.sort((a, b) => {
+        const va = a[sortCol];
+        const vb = b[sortCol];
+        if (typeof va === "string") {
+          return sortAsc ? va.localeCompare(vb, "pt-BR") : vb.localeCompare(va, "pt-BR");
+        }
+        return sortAsc ? va - vb : vb - va;
+      });
+
+      return rows;
+    }
+
+    function updateTable(data) {
+      const rows = getTableRows(data);
+      const tbody = document.getElementById("tableBody");
+      tbody.innerHTML = "";
+
+      rows.forEach(r => {
+        const pillClass = r.taxa >= 90
+          ? "bg-emerald-50 text-emerald-700"
+          : r.taxa >= 80
+          ? "bg-amber-50 text-amber-700"
+          : "bg-rose-50 text-rose-700";
+
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-slate-50 transition-colors";
+        tr.innerHTML = `
+          <td class="px-4 py-2.5 font-semibold text-slate-900">${r.dac}</td>
+          <td class="px-4 py-2.5 text-slate-600">${r.ano}</td>
+          <td class="px-4 py-2.5 text-slate-600">${r.mes}</td>
+          <td class="px-4 py-2.5 text-right font-medium text-slate-800">${fmtNum(r.recebidas)}</td>
+          <td class="px-4 py-2.5 text-right text-slate-700">${fmtNum(r.atendidas)}</td>
+          <td class="px-4 py-2.5 text-right text-slate-500">${fmtNum(r.nao_atendidas)}</td>
+          <td class="px-4 py-2.5 text-right"><span class="inline-block px-2 py-0.5 rounded-full font-bold ${pillClass}">${fmtPct(r.taxa)}</span></td>
+          <td class="px-4 py-2.5 text-right text-slate-700 font-mono">${fmtTime(r.tma_sec)}</td>
+          <td class="px-4 py-2.5 text-right text-slate-700 font-mono">${fmtTime(r.tme_sec)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById("tableCount").textContent = `Exibindo ${rows.length} registro(s) filtrado(s)`;
+    }
+
+    function exportCSV() {
+      const rows = getTableRows(getFilteredData());
+      const header = ["DAC", "Ano", "Mês", "Recebidas", "Atendidas", "Não Atendidas", "Taxa Atendimento (%)", "TMA", "TME"];
+      const lines = [header.join(";")];
+      rows.forEach(r => {
+        lines.push([
+          r.dac, r.ano, r.mes, r.recebidas, r.atendidas, r.nao_atendidas,
+          r.taxa.toFixed(2).replace(".", ","),
+          fmtTime(r.tma_sec), fmtTime(r.tme_sec)
+        ].join(";"));
+      });
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "volumetria_clube_bancorbras.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // =========================================================================
+    // RENDER GERAL E EVENTOS
+    // =========================================================================
+    function renderAll() {
+      const data = getFilteredData();
+      updateKPIs(data);
+      updateCharts(data);
+      updateTable(data);
+    }
+
+    // Eventos DAC
+    document.querySelectorAll(".dac-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        selectedDac = btn.getAttribute("data-dac");
+        syncDacPills();
+        renderAll();
+      });
+    });
+
+    // Eventos Anos
+    document.getElementById("btnAllYears").addEventListener("click", () => {
+      selectedYears = new Set(YEARS);
+      syncYearButtons();
+      renderAll();
+    });
+
+    // Eventos Popover de Meses
+    const monthBtn = document.getElementById("monthDropdownBtn");
+    const monthPop = document.getElementById("monthPopover");
+    monthBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      monthPop.classList.toggle("hidden");
+    });
+    document.addEventListener("click", (e) => {
+      if (!monthPop.contains(e.target) && !monthBtn.contains(e.target)) {
+        monthPop.classList.add("hidden");
+      }
+    });
+    document.getElementById("btnAllMonths").addEventListener("click", () => {
+      selectedMonths = new Set(MONTHS_ALPHA);
+      syncMonthUI();
+      renderAll();
+    });
+    document.getElementById("btnClearMonths").addEventListener("click", () => {
+      selectedMonths.clear();
+      syncMonthUI();
+      renderAll();
+    });
+
+    // Abas de métricas
+    document.querySelectorAll(".metric-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        selectedMetric = tab.getAttribute("data-metric");
+        syncMetricTabs();
+        renderAll();
+      });
+    });
+
+    // Alternância Taxa / Volume no gráfico por DAC
+    document.getElementById("dacModeTaxa").addEventListener("click", () => {
+      dacCompareMode = "taxa";
+      document.getElementById("dacModeTaxa").className = "dac-mode-btn px-2.5 py-1 rounded-md text-[11px] font-bold bg-white text-blue-900 shadow-sm cursor-pointer";
+      document.getElementById("dacModeVol").className = "dac-mode-btn px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-600 cursor-pointer";
+      updateCharts(getFilteredData());
+    });
+    document.getElementById("dacModeVol").addEventListener("click", () => {
+      dacCompareMode = "volume";
+      document.getElementById("dacModeVol").className = "dac-mode-btn px-2.5 py-1 rounded-md text-[11px] font-bold bg-white text-blue-900 shadow-sm cursor-pointer";
+      document.getElementById("dacModeTaxa").className = "dac-mode-btn px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-600 cursor-pointer";
+      updateCharts(getFilteredData());
+    });
+
+    // Busca e Ordenação da Tabela
+    document.getElementById("searchInput").addEventListener("input", () => updateTable(getFilteredData()));
+    document.querySelectorAll(".sort-th").forEach(th => {
+      th.addEventListener("click", () => {
+        const col = th.getAttribute("data-col");
+        if (sortCol === col) sortAsc = !sortAsc;
+        else { sortCol = col; sortAsc = col === "dac" || col === "mes_num"; }
+        updateTable(getFilteredData());
+      });
+    });
+
+    // Resetar e Exportar
+    document.getElementById("btnReset").addEventListener("click", () => {
+      selectedDac = "N1";
+      selectedYears = new Set([2019, 2020, 2021, 2022, 2023, 2024, 2025]);
+      selectedMonths = new Set(["Novembro"]);
+      selectedMetric = "recebidas";
+      document.getElementById("searchInput").value = "";
+      syncDacPills();
+      syncYearButtons();
+      syncMonthUI();
+      syncMetricTabs();
+      renderAll();
+    });
+    document.getElementById("btnExport").addEventListener("click", exportCSV);
+
+    // Inicialização
+    window.addEventListener("load", () => {
+      syncDacPills();
+      initYearButtons();
+      initMonthCheckboxes();
+      syncMetricTabs();
+      if (typeof lucide !== "undefined") lucide.createIcons();
+      loadDataFromGitHub();
+    });
+  </script>
+</body>
+</html>
