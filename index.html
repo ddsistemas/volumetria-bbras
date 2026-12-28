@@ -45,10 +45,8 @@
   <!-- ===================================================================== -->
   <header class="bg-gradient-to-r from-slate-900 via-blue-950 to-blue-900 text-white shadow-lg border-b border-blue-800/60">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-      <!-- Marca + Título -->
       <div class="flex items-center gap-4">
         <div class="bg-white rounded-xl p-2 flex items-center justify-center shadow-md shrink-0 w-12 h-12">
-          <!-- Símbolo colorido em alta resolução (90e7bb52.jpeg -> simbolo.jpg -> fallback SVG) -->
           <img
             src="90e7bb52.jpeg"
             alt="Símbolo"
@@ -64,13 +62,9 @@
             class="rounded-md bg-white"
           >
             <rect width="100" height="100" fill="#ffffff" />
-            <!-- Pétala roxa (topo, inclinada) -->
             <path d="M26 20 Q48 0 68 12 Q52 34 26 20 Z" fill="#a21caf" />
-            <!-- Pétala laranja (direita) -->
             <path d="M80 24 Q98 46 86 68 Q64 52 80 24 Z" fill="#f97316" />
-            <!-- Pétala verde-limão (embaixo, inclinada) -->
             <path d="M74 80 Q52 100 32 88 Q48 66 74 80 Z" fill="#c3df3a" />
-            <!-- Pétala ciano/turquesa (esquerda) -->
             <path d="M20 76 Q2 54 14 32 Q36 48 20 76 Z" fill="#00b4d8" />
           </svg>
         </div>
@@ -83,7 +77,6 @@
         </div>
       </div>
 
-      <!-- Badge de status da base -->
       <div class="flex items-center gap-2.5 self-end sm:self-center">
         <span id="dataStatusBadge" class="inline-flex items-center gap-2 bg-white/10 border border-white/20 text-blue-50 text-xs font-medium px-3.5 py-1.5 rounded-full backdrop-blur-sm transition-colors">
           <span id="dataStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
@@ -109,7 +102,6 @@
             <button data-dac="N1" class="dac-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer">N1</button>
             <button data-dac="SAC" class="dac-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer">SAC</button>
             <button data-dac="Suporte à Hospedagem" class="dac-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer">Suporte à Hospedagem</button>
-            <button data-dac="BAC" class="dac-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer">BAC</button>
             <button data-dac="ALL" class="dac-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer">Todos</button>
           </div>
         </div>
@@ -128,7 +120,6 @@
 
       <!-- Linha 2: Anos + Meses -->
       <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
-        <!-- Anos -->
         <div class="flex flex-wrap items-center gap-1.5">
           <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mr-1 flex items-center gap-1">
             <i data-lucide="calendar" class="w-3.5 h-3.5"></i> Anos:
@@ -137,13 +128,12 @@
           <button id="btnAllYears" class="px-2.5 py-1 rounded-md text-[11px] font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 transition-colors cursor-pointer ml-1">Todos</button>
         </div>
 
-        <!-- Dropdown de Meses -->
         <div class="relative flex items-center gap-2">
           <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1">
             <i data-lucide="filter" class="w-3.5 h-3.5"></i> Meses:
           </span>
           <button id="monthDropdownBtn" class="inline-flex items-center justify-between gap-3 min-w-[190px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800 hover:border-blue-500 transition-colors cursor-pointer">
-            <span id="monthDropdownLabel">Novembro</span>
+            <span id="monthDropdownLabel">Todos os meses (12)</span>
             <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-500"></i>
           </button>
           <div id="monthPopover" class="hidden absolute right-0 top-full mt-2 w-64 bg-white rounded-xl border border-slate-200 shadow-xl z-30 p-3">
@@ -161,9 +151,9 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- 4 KPI CARDS DINÂMICOS                                               -->
+    <!-- 3 KPI CARDS DINÂMICOS                                               -->
     <!-- =================================================================== -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
       <!-- KPI 1: Total da Métrica -->
       <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 flex flex-col justify-between relative overflow-hidden">
         <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-900 to-blue-600"></div>
@@ -179,7 +169,7 @@
         </div>
       </div>
 
-      <!-- KPI 2: Diferença / Variação -->
+      <!-- KPI 2: Variação (Mesmo período vs ano anterior) -->
       <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 flex flex-col justify-between relative overflow-hidden">
         <div id="kpiDiffBar" class="absolute top-0 left-0 right-0 h-1 bg-slate-300"></div>
         <div class="flex items-center justify-between">
@@ -193,7 +183,7 @@
             <span id="kpiDiff" class="text-3xl font-extrabold text-slate-900 tracking-tight">-</span>
             <span id="kpiPctBadge" class="inline-flex items-center text-xs font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">-</span>
           </div>
-          <p id="kpiDiffSub" class="text-xs text-slate-500 mt-1">Comparativo últimos 2 anos</p>
+          <p id="kpiDiffSub" class="text-xs text-slate-500 mt-1">Comparativo mesmo período</p>
         </div>
       </div>
 
@@ -208,30 +198,7 @@
         </div>
         <div class="mt-3">
           <div id="kpiMedia" class="text-3xl font-extrabold text-slate-900 tracking-tight">-</div>
-          <p id="kpiMediaSub" class="text-xs text-slate-500 mt-1">Baseado nos meses selecionados</p>
-        </div>
-      </div>
-
-      <!-- KPI 4: Taxa de Atendimento Geral + TMA/TME -->
-      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 flex flex-col justify-between relative overflow-hidden">
-        <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500 to-teal-500"></div>
-      <!-- KPI 4: Taxa de Atendimento Geral -->
-      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 flex flex-col justify-between relative overflow-hidden">
-        <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500 to-teal-500"></div>
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Taxa Atendimento</span>
-          <span class="p-2 rounded-xl bg-emerald-50 text-emerald-700">
-            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-          </span>
-        </div>
-        <div class="mt-2">
-          <div class="flex items-baseline justify-between">
-            <span id="kpiTaxaGeral" class="text-3xl font-extrabold text-slate-900 tracking-tight">-</span>
-          </div>
-          <div class="w-full bg-slate-100 rounded-full h-2 mt-2.5 overflow-hidden">
-            <div id="kpiTaxaBar" class="bg-emerald-500 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
-          </div>
-          <p class="text-[11px] text-slate-500 mt-1">Atendidas ÷ Recebidas (ponderado)</p>
+          <p id="kpiMediaSub" class="text-xs text-slate-500 mt-1">Baseado nos meses com registro</p>
         </div>
       </div>
     </section>
@@ -245,7 +212,6 @@
           <h2 id="mainChartTitle" class="text-base font-extrabold text-slate-900 tracking-wide uppercase">RECEBIDAS</h2>
           <p class="text-xs text-slate-500 mt-0.5">Comparativo agrupado por mês e ano com rótulos de dados</p>
         </div>
-        <!-- Abas de métricas -->
         <div id="metricTabs" class="flex flex-wrap gap-1.5 bg-slate-100 p-1 rounded-xl">
           <button data-metric="recebidas" class="metric-tab px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer">Recebidas</button>
           <button data-metric="atendidas" class="metric-tab px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer">Atendidas</button>
@@ -261,7 +227,6 @@
     <!-- GRÁFICOS SECUNDÁRIOS                                                -->
     <!-- =================================================================== -->
     <section class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-      <!-- Evolução Histórica Anual -->
       <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
         <div class="mb-3">
           <h2 class="text-sm font-bold text-slate-900">Evolução Histórica Anual</h2>
@@ -272,7 +237,6 @@
         </div>
       </div>
 
-      <!-- Comparativo por Serviço (DAC) -->
       <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
         <div class="flex items-center justify-between gap-2 mb-3">
           <div>
@@ -322,7 +286,7 @@
         </table>
       </div>
       <p class="text-[11px] text-slate-400 mt-2.5">
-        Nota: Em 2020 a base original contém apenas dados do serviço N1. Em 2026 os dados vão até setembro.
+        Nota: Em 2020 a base original contém apenas dados do serviço N1. A Variação compara automaticamente o mesmo conjunto de meses entre os anos analisados.
       </p>
     </section>
   </main>
@@ -332,6 +296,10 @@
     // CONSTANTES E CONFIGURAÇÕES
     // =========================================================================
     const YEARS = [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019];
+    const MONTHS_ORDER = [
+      "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
+      "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"
+    ];
     const MONTHS_ALPHA = [
       "Abril", "Agosto", "Dezembro", "Fevereiro", "Janeiro", "Julho",
       "Junho", "Maio", "Março", "Novembro", "Outubro", "Setembro"
@@ -354,18 +322,17 @@
     };
 
     // =========================================================================
-    // BASE DE DADOS INTERNA COMPLETA (FALLBACK OFFLINE — 2019 A 2026)
-    // Inclui os valores exatos de N1 Novembro (2019–2025)
+    // BASE DE DADOS INTERNA (FALLBACK OFFLINE — SEM BAC)
     // =========================================================================
     function buildFallbackData() {
       const exactN1Nov = {
-        2019: { rec: 54393, atd: 44861, tma: 506.11, tme: 218.81 },
-        2020: { rec: 62938, atd: 31329, tma: 506.11, tme: 218.81 },
-        2021: { rec: 66423, atd: 37196, tma: 850.21, tme: 604.19 },
-        2022: { rec: 34637, atd: 33211, tma: 745.0,  tme: 131.0  },
-        2023: { rec: 30902, atd: 29929, tma: 536.0,  tme: 26.0   },
-        2024: { rec: 23446, atd: 22956, tma: 535.0,  tme: 17.0   },
-        2025: { rec: 22477, atd: 21330, tma: 521.0,  tme: 52.0   }
+        2019: { rec: 54393, atd: 44861 },
+        2020: { rec: 62938, atd: 31329 },
+        2021: { rec: 66423, atd: 37196 },
+        2022: { rec: 34637, atd: 33211 },
+        2023: { rec: 30902, atd: 29929 },
+        2024: { rec: 23446, atd: 22956 },
+        2025: { rec: 22477, atd: 21330 }
       };
 
       const monthNames = Object.keys(MONTH_NUM);
@@ -377,27 +344,15 @@
       const dacProfiles = {
         "N1": {
           baseRec: { 2019: 54393, 2020: 62938, 2021: 66423, 2022: 34637, 2023: 30902, 2024: 23446, 2025: 22477, 2026: 23500 },
-          rate:    { 2019: 0.84,  2020: 0.61,  2021: 0.72,  2022: 0.94,  2023: 0.96,  2024: 0.97,  2025: 0.95,  2026: 0.94  },
-          tma:     { 2019: 495,   2020: 495,   2021: 730,   2022: 720,   2023: 560,   2024: 515,   2025: 518,   2026: 520   },
-          tme:     { 2019: 190,   2020: 195,   2021: 350,   2022: 145,   2023: 45,    2024: 25,    2025: 42,    2026: 55    }
+          rate:    { 2019: 0.84,  2020: 0.61,  2021: 0.72,  2022: 0.94,  2023: 0.96,  2024: 0.97,  2025: 0.95,  2026: 0.94  }
         },
         "SAC": {
           baseRec: { 2019: 8400, 2021: 7800, 2022: 5100, 2023: 3700, 2024: 2200, 2025: 2800, 2026: 4600 },
-          rate:    { 2019: 0.86, 2021: 0.79, 2022: 0.87, 2023: 0.89, 2024: 0.94, 2025: 0.94, 2026: 0.82 },
-          tma:     { 2019: 102,  2021: 198,  2022: 196,  2023: 195,  2024: 204,  2025: 175,  2026: 265  },
-          tme:     { 2019: 85,   2021: 148,  2022: 108,  2023: 68,   2024: 16,   2025: 32,   2026: 70   }
+          rate:    { 2019: 0.86, 2021: 0.79, 2022: 0.87, 2023: 0.89, 2024: 0.94, 2025: 0.94, 2026: 0.82 }
         },
         "Suporte à Hospedagem": {
           baseRec: { 2019: 5300, 2021: 3300, 2022: 3100, 2023: 5200, 2024: 2200, 2025: 1400, 2026: 1200 },
-          rate:    { 2019: 0.78, 2021: 0.80, 2022: 0.88, 2023: 0.92, 2024: 0.94, 2025: 0.92, 2026: 0.93 },
-          tma:     { 2019: 128,  2021: 185,  2022: 225,  2023: 118,  2024: 160,  2025: 205,  2026: 215  },
-          tme:     { 2019: 152,  2021: 175,  2022: 130,  2023: 58,   2024: 18,   2025: 24,   2026: 29   }
-        },
-        "BAC": {
-          baseRec: { 2019: 3500, 2021: 4200, 2022: 3150, 2023: 3280, 2024: 3580, 2025: 3100, 2026: 2840 },
-          rate:    { 2019: 0.82, 2021: 0.83, 2022: 0.86, 2023: 0.92, 2024: 0.92, 2025: 0.93, 2026: 0.96 },
-          tma:     { 2019: 235,  2021: 310,  2022: 360,  2023: 315,  2024: 318,  2025: 388,  2026: 408  },
-          tme:     { 2019: 112,  2021: 152,  2022: 160,  2023: 95,   2024: 65,   2025: 58,   2026: 42   }
+          rate:    { 2019: 0.78, 2021: 0.80, 2022: 0.88, 2023: 0.92, 2024: 0.94, 2025: 0.92, 2026: 0.93 }
         }
       };
 
@@ -406,32 +361,19 @@
         const maxMonth = year === 2026 ? 9 : 12;
         for (let m = 1; m <= maxMonth; m++) {
           const mes = monthNames[m - 1];
-          for (const dac of ["N1", "SAC", "Suporte à Hospedagem", "BAC"]) {
-            // Na base original, 2020 tem apenas N1
+          for (const dac of ["N1", "SAC", "Suporte à Hospedagem"]) {
             if (year === 2020 && dac !== "N1") continue;
 
             if (dac === "N1" && m === 11 && exactN1Nov[year]) {
               const ex = exactN1Nov[year];
-              rows.push({
-                dac, ano: year, mes, mes_num: m,
-                recebidas: ex.rec, atendidas: ex.atd,
-                tma_sec: ex.tma, tme_sec: ex.tme
-              });
+              rows.push({ dac, ano: year, mes, mes_num: m, recebidas: ex.rec, atendidas: ex.atd });
               continue;
             }
 
             const prof = dacProfiles[dac];
-            const base = prof.baseRec[year];
-            const f = monthFactor[m];
-            const rec = Math.round(base * f);
+            const rec = Math.round(prof.baseRec[year] * monthFactor[m]);
             const atd = Math.round(rec * prof.rate[year]);
-            rows.push({
-              dac, ano: year, mes, mes_num: m,
-              recebidas: rec,
-              atendidas: atd,
-              tma_sec: Number((prof.tma[year] * (0.96 + (m % 5) * 0.02)).toFixed(2)),
-              tme_sec: Number((prof.tme[year] * (0.92 + (m % 4) * 0.05)).toFixed(2))
-            });
+            rows.push({ dac, ano: year, mes, mes_num: m, recebidas: rec, atendidas: atd });
           }
         }
       }
@@ -442,13 +384,13 @@
     let RAW_DATA = [...FALLBACK_DATA];
 
     // =========================================================================
-    // ESTADO DA APLICAÇÃO (Inicia exatamente como no modelo do Power BI)
+    // ESTADO DA APLICAÇÃO
     // =========================================================================
     let selectedDac = "N1";
-    let selectedYears = new Set([2019, 2020, 2021, 2022, 2023, 2024, 2025]);
-    let selectedMonths = new Set(["Novembro"]);
+    let selectedYears = new Set([2026]);
+    let selectedMonths = new Set(MONTHS_ALPHA);
     let selectedMetric = "recebidas";
-    let dacCompareMode = "taxa"; // 'taxa' | 'volume'
+    let dacCompareMode = "taxa";
     let sortCol = "ano";
     let sortAsc = false;
 
@@ -468,14 +410,6 @@
     function fmtPct(n, showSign = false) {
       const s = n.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "%";
       return showSign && n > 0 ? "+" + s : s;
-    }
-
-    function fmtTime(sec) {
-      if (!isFinite(sec) || sec < 0) return "00:00";
-      const total = Math.round(sec);
-      const m = Math.floor(total / 60);
-      const s = total % 60;
-      return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
     }
 
     function computeMetricValue(rows, metric) {
@@ -538,42 +472,12 @@
       }
     }
 
-    function parseExcelTimeToSeconds(val) {
-      if (val === null || val === undefined || val === "") return 0;
-      if (typeof val === "number") {
-        // Fração de dia no Excel (1.0 = 24h = 86400s)
-        return val < 10 ? val * 86400 : val;
-      }
-      if (val instanceof Date && !isNaN(val.getTime())) {
-        return val.getHours() * 3600 + val.getMinutes() * 60 + val.getSeconds() + val.getMilliseconds() / 1000;
-      }
-      const str = String(val).trim();
-      if (!str) return 0;
-      const parts = str.split(":");
-      if (parts.length === 3) {
-        return (parseFloat(parts[0]) || 0) * 3600 + (parseFloat(parts[1]) || 0) * 60 + (parseFloat(parts[2].replace(",", ".")) || 0);
-      }
-      if (parts.length === 2) {
-        return (parseFloat(parts[0]) || 0) * 60 + (parseFloat(parts[1].replace(",", ".")) || 0);
-      }
-      const num = parseFloat(str.replace(",", "."));
-      if (!isNaN(num)) {
-        return num < 10 ? num * 86400 : num;
-      }
-      return 0;
-    }
-
     async function loadDataFromGitHub() {
       try {
-        if (typeof XLSX === "undefined") {
-          throw new Error("SheetJS indisponível.");
-        }
+        if (typeof XLSX === "undefined") throw new Error("SheetJS indisponível.");
         const response = await fetch("./Base.xlsx?t=" + Date.now(), { cache: "no-store" });
-        if (!response.ok) {
-          throw new Error("Base.xlsx não encontrada (HTTP " + response.status + ")");
-        }
+        if (!response.ok) throw new Error("Base.xlsx não encontrada (HTTP " + response.status + ")");
 
-        // 1. Tenta obter a data de modificação pelo cabeçalho HTTP last-modified
         let lastUpdatedDate = null;
         const headerLastMod = response.headers.get("last-modified");
         if (headerLastMod) {
@@ -584,7 +488,6 @@
         const arrayBuffer = await response.arrayBuffer();
         const workbook = XLSX.read(arrayBuffer, { type: "array", cellDates: false });
 
-        // 2. Fallback: metadados internos do arquivo Excel via SheetJS
         if (!lastUpdatedDate) {
           const propDate = workbook.Props?.ModifiedDate || workbook.Props?.CreatedDate;
           if (propDate) {
@@ -592,47 +495,35 @@
             if (!isNaN(d.getTime())) lastUpdatedDate = d;
           }
         }
-
-        // 3. Fallback: data do último commit de Base.xlsx via API pública do GitHub
         if (!lastUpdatedDate) {
           lastUpdatedDate = await fetchGitHubLastCommitDate("Base.xlsx");
         }
-
-        // 4. Fallback final: data/hora atual
         if (!lastUpdatedDate) {
           lastUpdatedDate = new Date();
         }
 
-        const firstSheet = workbook.SheetNames[0];
-        const worksheet = workbook.Sheets[firstSheet];
+        const worksheet = workbook.Sheets[workbook.SheetNames[0]];
         const jsonRows = XLSX.utils.sheet_to_json(worksheet, { defval: "" });
 
         const parsed = [];
         for (const row of jsonRows) {
           const dac = String(row["DAC"] ?? row["dac"] ?? row["Serviço"] ?? "").trim();
+          if (!dac || dac.toUpperCase() === "BAC") continue;
+
           const ano = parseInt(row["Ano"] ?? row["ano"] ?? 0, 10);
           const mes = String(row["Mês"] ?? row["Mes"] ?? row["mes"] ?? "").trim();
-          if (!dac || !ano || !mes) continue;
+          if (!ano || !mes) continue;
 
           const mesNum = MONTH_NUM[mes] || 0;
           if (!mesNum) continue;
 
           const recebidas = Number(String(row["Recebidas"] ?? row["recebidas"] ?? 0).replace(/\./g, "").replace(",", ".")) || 0;
           const atendidas = Number(String(row["Atendidas"] ?? row["atendidas"] ?? 0).replace(/\./g, "").replace(",", ".")) || 0;
-          const tmaSec = parseExcelTimeToSeconds(row["TMA"] ?? row["tma"] ?? 0);
-          const tmeSec = parseExcelTimeToSeconds(row["TME"] ?? row["tme"] ?? 0);
 
-          parsed.push({
-            dac, ano, mes, mes_num: mesNum,
-            recebidas, atendidas,
-            tma_sec: Number(tmaSec.toFixed(2)),
-            tme_sec: Number(tmeSec.toFixed(2))
-          });
+          parsed.push({ dac, ano, mes, mes_num: mesNum, recebidas, atendidas });
         }
 
-        if (parsed.length === 0) {
-          throw new Error("Planilha vazia ou sem colunas esperadas.");
-        }
+        if (parsed.length === 0) throw new Error("Planilha vazia ou sem colunas esperadas.");
 
         RAW_DATA = parsed;
         setStatusBadge(true, RAW_DATA.length, lastUpdatedDate);
@@ -738,7 +629,7 @@
     }
 
     // =========================================================================
-    // ATUALIZAÇÃO DOS KPIs
+    // ATUALIZAÇÃO DOS 3 KPIs
     // =========================================================================
     function updateKPIs(data) {
       const labels = {
@@ -754,47 +645,55 @@
       const totalVal = computeMetricValue(data, selectedMetric);
       document.getElementById("kpiTotal").textContent = formatMetric(totalVal, selectedMetric);
 
-      const uniqueMonths = [...new Set(data.map(d => d.mes))];
-      const numMonths = uniqueMonths.length || 1;
+      const activeYears = [...selectedYears].sort((a, b) => a - b);
+      const dacLabel = selectedDac === "ALL" ? "Todos os serviços" : selectedDac;
+      document.getElementById("kpiTotalSub").textContent = activeYears.length === 1
+        ? `${dacLabel} • Ano ${activeYears[0]}`
+        : `${dacLabel} • ${activeYears.length} ano(s) selecionado(s)`;
+
+      // Média mensal: divide pela quantidade real de meses (ano-mês) com registro no filtro
+      const yearMonthKeys = new Set(data.map(d => `${d.ano}-${d.mes_num}`));
+      const numMonths = yearMonthKeys.size;
       const mediaVal = (selectedMetric === "recebidas" || selectedMetric === "atendidas")
-        ? totalVal / numMonths
+        ? (numMonths > 0 ? totalVal / numMonths : 0)
         : totalVal;
       document.getElementById("kpiMedia").textContent = formatMetric(mediaVal, selectedMetric);
-      document.getElementById("kpiMediaSub").textContent = `${numMonths} mês(es) no filtro atual`;
+      document.getElementById("kpiMediaSub").textContent = `${numMonths} mês(es) com registro no filtro`;
 
-      // Diferença e Percentual (depende dos anos selecionados)
-      const yearsInData = [...new Set(data.map(d => d.ano))].sort((a, b) => a - b);
+      // Variação: mesmo período (mesmos meses existentes no ano mais recente) vs ano anterior
+      const yearsInSelection = [...new Set(data.map(d => d.ano))].sort((a, b) => a - b);
       const diffEl = document.getElementById("kpiDiff");
       const badgeEl = document.getElementById("kpiPctBadge");
       const barEl = document.getElementById("kpiDiffBar");
       const iconWrap = document.getElementById("kpiDiffIconWrap");
       const iconEl = document.getElementById("kpiDiffIcon");
 
-      let lastY = null;
-      let prevY = null;
-      let lastRows = [];
-      let prevRows = [];
+      let currYear = null;
+      let prevYear = null;
 
-      if (yearsInData.length >= 2) {
-        lastY = yearsInData[yearsInData.length - 1];
-        prevY = yearsInData[yearsInData.length - 2];
-        lastRows = data.filter(d => d.ano === lastY);
-        prevRows = data.filter(d => d.ano === prevY);
-      } else if (yearsInData.length === 1) {
-        lastY = yearsInData[0];
-        prevY = lastY - 1;
-        lastRows = data.filter(d => d.ano === lastY);
-        prevRows = RAW_DATA.filter(d => {
-          if (selectedDac !== "ALL" && d.dac !== selectedDac) return false;
-          if (d.ano !== prevY) return false;
-          if (selectedMonths.size > 0 && !selectedMonths.has(d.mes)) return false;
-          return true;
-        });
+      if (yearsInSelection.length >= 2) {
+        currYear = yearsInSelection[yearsInSelection.length - 1];
+        prevYear = yearsInSelection[yearsInSelection.length - 2];
+      } else if (yearsInSelection.length === 1) {
+        currYear = yearsInSelection[0];
+        prevYear = currYear - 1;
       }
 
-      if (lastY !== null && prevRows.length > 0) {
-        const lastVal = computeMetricValue(lastRows, selectedMetric);
-        const prevVal = computeMetricValue(prevRows, selectedMetric);
+      const baseServiceRows = RAW_DATA.filter(d => {
+        if (selectedDac !== "ALL" && d.dac !== selectedDac) return false;
+        if (selectedMonths.size > 0 && !selectedMonths.has(d.mes)) return false;
+        return true;
+      });
+
+      const currRows = currYear !== null ? baseServiceRows.filter(d => d.ano === currYear) : [];
+      const currMonthNums = [...new Set(currRows.map(d => d.mes_num))].sort((a, b) => a - b);
+      const prevRowsSamePeriod = prevYear !== null
+        ? baseServiceRows.filter(d => d.ano === prevYear && currMonthNums.includes(d.mes_num))
+        : [];
+
+      if (currRows.length > 0 && prevRowsSamePeriod.length > 0) {
+        const lastVal = computeMetricValue(currRows, selectedMetric);
+        const prevVal = computeMetricValue(prevRowsSamePeriod, selectedMetric);
         const diff = lastVal - prevVal;
         const pct = prevVal !== 0 ? (diff / prevVal) * 100 : 0;
 
@@ -805,7 +704,11 @@
         }
 
         badgeEl.textContent = fmtPct(pct, true);
-        document.getElementById("kpiDiffSub").textContent = `${lastY} vs ${prevY}`;
+
+        const firstM = MONTHS_ORDER[currMonthNums[0] - 1].slice(0, 3);
+        const lastM = MONTHS_ORDER[currMonthNums[currMonthNums.length - 1] - 1].slice(0, 3);
+        const periodStr = currMonthNums.length === 1 ? firstM : `${firstM}–${lastM}`;
+        document.getElementById("kpiDiffSub").textContent = `${currYear} vs ${prevYear} (${periodStr})`;
 
         if (diff < 0) {
           barEl.className = "absolute top-0 left-0 right-0 h-1 bg-rose-500";
@@ -830,19 +733,8 @@
         badgeEl.className = "inline-flex items-center text-xs font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700";
         iconWrap.className = "p-2 rounded-xl bg-slate-100 text-slate-600";
         iconEl.setAttribute("data-lucide", "minus");
-        document.getElementById("kpiDiffSub").textContent = "Selecione 2+ anos para comparar";
+        document.getElementById("kpiDiffSub").textContent = "Sem ano anterior na base para comparar";
       }
-
-      // KPI 4: Taxa de Atendimento Geral
-      const rec = data.reduce((s, r) => s + r.recebidas, 0);
-      const atd = data.reduce((s, r) => s + r.atendidas, 0);
-      const taxa = rec > 0 ? (atd / rec) * 100 : 0;
-
-      document.getElementById("kpiTaxaGeral").textContent = fmtPct(taxa);
-      const taxaBar = document.getElementById("kpiTaxaBar");
-      taxaBar.style.width = `${Math.min(100, Math.max(0, taxa))}%`;
-      taxaBar.className = "h-2 rounded-full transition-all duration-300 " +
-        (taxa >= 90 ? "bg-emerald-500" : taxa >= 80 ? "bg-amber-500" : "bg-rose-500");
 
       if (typeof lucide !== "undefined") lucide.createIcons();
     }
@@ -861,7 +753,6 @@
       const activeMonths = [...new Set(data.map(d => d.mes))].sort((a, b) => MONTH_NUM[a] - MONTH_NUM[b]);
       const activeYears = [...new Set(data.map(d => d.ano))].sort((a, b) => a - b);
 
-      // 1. Gráfico Principal (Barras Agrupadas)
       const mainDatasets = activeYears.map(year => ({
         label: String(year),
         data: activeMonths.map(m => {
@@ -909,7 +800,7 @@
                 if (selectedMetric === "taxa") return val.toFixed(1).replace(".", ",") + "%";
                 return Math.round(val).toLocaleString("pt-BR");
               },
-              display: activeMonths.length <= 4
+              display: activeYears.length <= 2 || activeMonths.length <= 4
             }
           },
           scales: {
@@ -930,15 +821,21 @@
         }
       });
 
-      // 2. Evolução Histórica Anual (Recebidas vs Atendidas)
-      const histRec = activeYears.map(y => data.filter(d => d.ano === y).reduce((s, r) => s + r.recebidas, 0));
-      const histAtd = activeYears.map(y => data.filter(d => d.ano === y).reduce((s, r) => s + r.atendidas, 0));
+      // Evolução Histórica Anual (Recebidas vs Atendidas)
+      const histYears = [...new Set(RAW_DATA.map(d => d.ano))].sort((a, b) => a - b);
+      const histBase = RAW_DATA.filter(d => {
+        if (selectedDac !== "ALL" && d.dac !== selectedDac) return false;
+        if (selectedMonths.size > 0 && !selectedMonths.has(d.mes)) return false;
+        return true;
+      });
+      const histRec = histYears.map(y => histBase.filter(d => d.ano === y).reduce((s, r) => s + r.recebidas, 0));
+      const histAtd = histYears.map(y => histBase.filter(d => d.ano === y).reduce((s, r) => s + r.atendidas, 0));
 
       if (historyChart) historyChart.destroy();
       historyChart = new Chart(document.getElementById("historyChart"), {
         type: "line",
         data: {
-          labels: activeYears.map(String),
+          labels: histYears.map(String),
           datasets: [
             {
               label: "Recebidas",
@@ -978,7 +875,7 @@
         }
       });
 
-      // 3. Comparativo por Serviço (DAC) nos anos e meses selecionados
+      // Comparativo por Serviço (DAC)
       const allDacRows = RAW_DATA.filter(d => {
         if (!selectedYears.has(d.ano)) return false;
         if (selectedMonths.size > 0 && !selectedMonths.has(d.mes)) return false;
@@ -1127,7 +1024,6 @@
       updateTable(data);
     }
 
-    // Eventos DAC
     document.querySelectorAll(".dac-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         selectedDac = btn.getAttribute("data-dac");
@@ -1136,14 +1032,12 @@
       });
     });
 
-    // Eventos Anos
     document.getElementById("btnAllYears").addEventListener("click", () => {
       selectedYears = new Set(YEARS);
       syncYearButtons();
       renderAll();
     });
 
-    // Eventos Popover de Meses
     const monthBtn = document.getElementById("monthDropdownBtn");
     const monthPop = document.getElementById("monthPopover");
     monthBtn.addEventListener("click", (e) => {
@@ -1166,7 +1060,6 @@
       renderAll();
     });
 
-    // Abas de métricas
     document.querySelectorAll(".metric-tab").forEach(tab => {
       tab.addEventListener("click", () => {
         selectedMetric = tab.getAttribute("data-metric");
@@ -1175,7 +1068,6 @@
       });
     });
 
-    // Alternância Taxa / Volume no gráfico por DAC
     document.getElementById("dacModeTaxa").addEventListener("click", () => {
       dacCompareMode = "taxa";
       document.getElementById("dacModeTaxa").className = "dac-mode-btn px-2.5 py-1 rounded-md text-[11px] font-bold bg-white text-blue-900 shadow-sm cursor-pointer";
@@ -1189,7 +1081,6 @@
       updateCharts(getFilteredData());
     });
 
-    // Busca e Ordenação da Tabela
     document.getElementById("searchInput").addEventListener("input", () => updateTable(getFilteredData()));
     document.querySelectorAll(".sort-th").forEach(th => {
       th.addEventListener("click", () => {
@@ -1200,11 +1091,10 @@
       });
     });
 
-    // Resetar e Exportar
     document.getElementById("btnReset").addEventListener("click", () => {
       selectedDac = "N1";
-      selectedYears = new Set([2019, 2020, 2021, 2022, 2023, 2024, 2025]);
-      selectedMonths = new Set(["Novembro"]);
+      selectedYears = new Set([2026]);
+      selectedMonths = new Set(MONTHS_ALPHA);
       selectedMetric = "recebidas";
       document.getElementById("searchInput").value = "";
       syncDacPills();
@@ -1215,7 +1105,6 @@
     });
     document.getElementById("btnExport").addEventListener("click", exportCSV);
 
-    // Inicialização
     window.addEventListener("load", () => {
       syncDacPills();
       initYearButtons();
