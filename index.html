@@ -109,7 +109,6 @@
             <button data-dac="N1" class="dac-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer">N1</button>
             <button data-dac="SAC" class="dac-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer">SAC</button>
             <button data-dac="Suporte à Hospedagem" class="dac-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer">Suporte à Hospedagem</button>
-            <button data-dac="BAC" class="dac-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer">BAC</button>
             <button data-dac="ALL" class="dac-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer">Todos</button>
           </div>
         </div>
@@ -603,18 +602,29 @@
         const worksheet = workbook.Sheets[firstSheet];
         const jsonRows = XLSX.utils.sheet_to_json(worksheet, { defval: "" });
 
+        function parseNumericCell(val) {
+          if (typeof val === "number" && isFinite(val)) return val;
+          const s = String(val ?? "").trim();
+          if (!s) return 0;
+          if (s.includes(",")) {
+            return Number(s.replace(/\./g, "").replace(",", ".")) || 0;
+          }
+          return Number(s) || 0;
+        }
+
         const parsed = [];
         for (const row of jsonRows) {
           const dac = String(row["DAC"] ?? row["dac"] ?? row["Serviço"] ?? "").trim();
+          if (!dac || dac.toUpperCase() === "BAC") continue;
           const ano = parseInt(row["Ano"] ?? row["ano"] ?? 0, 10);
           const mes = String(row["Mês"] ?? row["Mes"] ?? row["mes"] ?? "").trim();
-          if (!dac || !ano || !mes) continue;
+          if (!ano || !mes) continue;
 
           const mesNum = MONTH_NUM[mes] || 0;
           if (!mesNum) continue;
 
-          const recebidas = Number(String(row["Recebidas"] ?? row["recebidas"] ?? 0).replace(/\./g, "").replace(",", ".")) || 0;
-          const atendidas = Number(String(row["Atendidas"] ?? row["atendidas"] ?? 0).replace(/\./g, "").replace(",", ".")) || 0;
+          const recebidas = parseNumericCell(row["Recebidas"] ?? row["recebidas"]);
+          const atendidas = parseNumericCell(row["Atendidas"] ?? row["atendidas"]);
           const tmaSec = parseExcelTimeToSeconds(row["TMA"] ?? row["tma"] ?? 0);
           const tmeSec = parseExcelTimeToSeconds(row["TME"] ?? row["tme"] ?? 0);
 
