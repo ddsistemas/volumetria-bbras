@@ -937,15 +937,15 @@
         }
       });
 
-      // 2. Evolução Histórica Anual (Recebidas vs Atendidas)
-      const histRec = activeYears.map(y => data.filter(d => d.ano === y).reduce((s, r) => s + r.recebidas, 0));
-      const histAtd = activeYears.map(y => data.filter(d => d.ano === y).reduce((s, r) => s + r.atendidas, 0));
+      // 2. Desempenho Mensal no Período Selecionado (Recebidas vs Atendidas)
+      const histRec = activeMonths.map(m => data.filter(d => d.mes === m).reduce((s, r) => s + r.recebidas, 0));
+      const histAtd = activeMonths.map(m => data.filter(d => d.mes === m).reduce((s, r) => s + r.atendidas, 0));
 
       if (historyChart) historyChart.destroy();
       historyChart = new Chart(document.getElementById("historyChart"), {
         type: "line",
         data: {
-          labels: activeYears.map(String),
+          labels: activeMonths,
           datasets: [
             {
               label: "Recebidas",
