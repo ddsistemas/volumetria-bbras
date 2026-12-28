@@ -215,6 +215,9 @@
       <!-- KPI 4: Taxa de Atendimento Geral + TMA/TME -->
       <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 flex flex-col justify-between relative overflow-hidden">
         <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500 to-teal-500"></div>
+      <!-- KPI 4: Taxa de Atendimento Geral -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 flex flex-col justify-between relative overflow-hidden">
+        <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500 to-teal-500"></div>
         <div class="flex items-center justify-between">
           <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Taxa Atendimento</span>
           <span class="p-2 rounded-xl bg-emerald-50 text-emerald-700">
@@ -224,7 +227,6 @@
         <div class="mt-2">
           <div class="flex items-baseline justify-between">
             <span id="kpiTaxaGeral" class="text-3xl font-extrabold text-slate-900 tracking-tight">-</span>
-            <span id="kpiTmaTme" class="text-[11px] font-semibold text-slate-600">TMA - • TME -</span>
           </div>
           <div class="w-full bg-slate-100 rounded-full h-2 mt-2.5 overflow-hidden">
             <div id="kpiTaxaBar" class="bg-emerald-500 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
@@ -248,8 +250,6 @@
           <button data-metric="recebidas" class="metric-tab px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer">Recebidas</button>
           <button data-metric="atendidas" class="metric-tab px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer">Atendidas</button>
           <button data-metric="taxa" class="metric-tab px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer">Taxa Atend. (%)</button>
-          <button data-metric="tma_sec" class="metric-tab px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer">TMA (mm:ss)</button>
-          <button data-metric="tme_sec" class="metric-tab px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer">TME (mm:ss)</button>
         </div>
       </div>
       <div class="relative h-[340px] w-full">
@@ -316,8 +316,6 @@
               <th data-col="atendidas" class="sort-th px-4 py-3 text-right cursor-pointer hover:bg-slate-200/70 select-none">Atendidas ↕</th>
               <th data-col="nao_atendidas" class="sort-th px-4 py-3 text-right cursor-pointer hover:bg-slate-200/70 select-none">Não Atend. ↕</th>
               <th data-col="taxa" class="sort-th px-4 py-3 text-right cursor-pointer hover:bg-slate-200/70 select-none">Taxa Atend. ↕</th>
-              <th data-col="tma_sec" class="sort-th px-4 py-3 text-right cursor-pointer hover:bg-slate-200/70 select-none">TMA ↕</th>
-              <th data-col="tme_sec" class="sort-th px-4 py-3 text-right cursor-pointer hover:bg-slate-200/70 select-none">TME ↕</th>
             </tr>
           </thead>
           <tbody id="tableBody" class="divide-y divide-slate-100"></tbody>
@@ -486,14 +484,11 @@
       if (metric === "recebidas") return rec;
       if (metric === "atendidas") return atd;
       if (metric === "taxa") return rec > 0 ? (atd / rec) * 100 : 0;
-      if (metric === "tma_sec") return atd > 0 ? rows.reduce((s, r) => s + r.tma_sec * r.atendidas, 0) / atd : 0;
-      if (metric === "tme_sec") return atd > 0 ? rows.reduce((s, r) => s + r.tme_sec * r.atendidas, 0) / atd : 0;
       return 0;
     }
 
     function formatMetric(val, metric) {
       if (metric === "taxa") return fmtPct(val);
-      if (metric === "tma_sec" || metric === "tme_sec") return fmtTime(val);
       return fmtNum(val);
     }
 
@@ -749,9 +744,7 @@
       const labels = {
         recebidas: "Recebidas",
         atendidas: "Atendidas",
-        taxa: "Taxa Atendimento",
-        tma_sec: "TMA Médio",
-        tme_sec: "TME Médio"
+        taxa: "Taxa Atendimento"
       };
 
       const label = labels[selectedMetric];
@@ -769,7 +762,7 @@
       document.getElementById("kpiMedia").textContent = formatMetric(mediaVal, selectedMetric);
       document.getElementById("kpiMediaSub").textContent = `${numMonths} mês(es) no filtro atual`;
 
-      // Diferença e Percentual YoY (últimos 2 anos presentes no filtro)
+      // Diferença e Percentual (depende dos anos selecionados)
       const yearsInData = [...new Set(data.map(d => d.ano))].sort((a, b) => a - b);
       const diffEl = document.getElementById("kpiDiff");
       const badgeEl = document.getElementById("kpiPctBadge");
@@ -777,17 +770,35 @@
       const iconWrap = document.getElementById("kpiDiffIconWrap");
       const iconEl = document.getElementById("kpiDiffIcon");
 
+      let lastY = null;
+      let prevY = null;
+      let lastRows = [];
+      let prevRows = [];
+
       if (yearsInData.length >= 2) {
-        const lastY = yearsInData[yearsInData.length - 1];
-        const prevY = yearsInData[yearsInData.length - 2];
-        const lastVal = computeMetricValue(data.filter(d => d.ano === lastY), selectedMetric);
-        const prevVal = computeMetricValue(data.filter(d => d.ano === prevY), selectedMetric);
+        lastY = yearsInData[yearsInData.length - 1];
+        prevY = yearsInData[yearsInData.length - 2];
+        lastRows = data.filter(d => d.ano === lastY);
+        prevRows = data.filter(d => d.ano === prevY);
+      } else if (yearsInData.length === 1) {
+        lastY = yearsInData[0];
+        prevY = lastY - 1;
+        lastRows = data.filter(d => d.ano === lastY);
+        prevRows = RAW_DATA.filter(d => {
+          if (selectedDac !== "ALL" && d.dac !== selectedDac) return false;
+          if (d.ano !== prevY) return false;
+          if (selectedMonths.size > 0 && !selectedMonths.has(d.mes)) return false;
+          return true;
+        });
+      }
+
+      if (lastY !== null && prevRows.length > 0) {
+        const lastVal = computeMetricValue(lastRows, selectedMetric);
+        const prevVal = computeMetricValue(prevRows, selectedMetric);
         const diff = lastVal - prevVal;
         const pct = prevVal !== 0 ? (diff / prevVal) * 100 : 0;
 
-        if (selectedMetric === "tma_sec" || selectedMetric === "tme_sec") {
-          diffEl.textContent = (diff > 0 ? "+" : diff < 0 ? "-" : "") + fmtTime(Math.abs(diff));
-        } else if (selectedMetric === "taxa") {
+        if (selectedMetric === "taxa") {
           diffEl.textContent = (diff > 0 ? "+" : "") + diff.toFixed(2).replace(".", ",") + " p.p.";
         } else {
           diffEl.textContent = (diff > 0 ? "+" : "") + fmtNum(diff);
@@ -815,18 +826,19 @@
       } else {
         diffEl.textContent = "—";
         badgeEl.textContent = "—";
-        document.getElementById("kpiDiffSub").textContent = "Selecione 2+ anos";
+        barEl.className = "absolute top-0 left-0 right-0 h-1 bg-slate-300";
+        badgeEl.className = "inline-flex items-center text-xs font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700";
+        iconWrap.className = "p-2 rounded-xl bg-slate-100 text-slate-600";
+        iconEl.setAttribute("data-lucide", "minus");
+        document.getElementById("kpiDiffSub").textContent = "Selecione 2+ anos para comparar";
       }
 
-      // KPI 4: Taxa de Atendimento Geral + TMA/TME
+      // KPI 4: Taxa de Atendimento Geral
       const rec = data.reduce((s, r) => s + r.recebidas, 0);
       const atd = data.reduce((s, r) => s + r.atendidas, 0);
       const taxa = rec > 0 ? (atd / rec) * 100 : 0;
-      const tma = atd > 0 ? data.reduce((s, r) => s + r.tma_sec * r.atendidas, 0) / atd : 0;
-      const tme = atd > 0 ? data.reduce((s, r) => s + r.tme_sec * r.atendidas, 0) / atd : 0;
 
       document.getElementById("kpiTaxaGeral").textContent = fmtPct(taxa);
-      document.getElementById("kpiTmaTme").textContent = `TMA ${fmtTime(tma)} • TME ${fmtTime(tme)}`;
       const taxaBar = document.getElementById("kpiTaxaBar");
       taxaBar.style.width = `${Math.min(100, Math.max(0, taxa))}%`;
       taxaBar.className = "h-2 rounded-full transition-all duration-300 " +
@@ -842,9 +854,7 @@
       const titles = {
         recebidas: "RECEBIDAS",
         atendidas: "ATENDIDAS",
-        taxa: "TAXA DE ATENDIMENTO (%)",
-        tma_sec: "TMA MÉDIO (MM:SS)",
-        tme_sec: "TME MÉDIO (MM:SS)"
+        taxa: "TAXA DE ATENDIMENTO (%)"
       };
       document.getElementById("mainChartTitle").textContent = titles[selectedMetric];
 
@@ -897,7 +907,6 @@
               formatter: val => {
                 if (val === null || val === undefined) return "";
                 if (selectedMetric === "taxa") return val.toFixed(1).replace(".", ",") + "%";
-                if (selectedMetric === "tma_sec" || selectedMetric === "tme_sec") return fmtTime(val);
                 return Math.round(val).toLocaleString("pt-BR");
               },
               display: activeMonths.length <= 4
@@ -914,7 +923,7 @@
               ticks: {
                 color: "#64748b",
                 font: { size: 11, family: "Inter" },
-                callback: v => selectedMetric === "taxa" ? v + "%" : (selectedMetric === "tma_sec" || selectedMetric === "tme_sec") ? fmtTime(v) : fmtNum(v)
+                callback: v => selectedMetric === "taxa" ? v + "%" : fmtNum(v)
               }
             }
           }
@@ -1082,8 +1091,6 @@
           <td class="px-4 py-2.5 text-right text-slate-700">${fmtNum(r.atendidas)}</td>
           <td class="px-4 py-2.5 text-right text-slate-500">${fmtNum(r.nao_atendidas)}</td>
           <td class="px-4 py-2.5 text-right"><span class="inline-block px-2 py-0.5 rounded-full font-bold ${pillClass}">${fmtPct(r.taxa)}</span></td>
-          <td class="px-4 py-2.5 text-right text-slate-700 font-mono">${fmtTime(r.tma_sec)}</td>
-          <td class="px-4 py-2.5 text-right text-slate-700 font-mono">${fmtTime(r.tme_sec)}</td>
         `;
         tbody.appendChild(tr);
       });
@@ -1093,13 +1100,12 @@
 
     function exportCSV() {
       const rows = getTableRows(getFilteredData());
-      const header = ["DAC", "Ano", "Mês", "Recebidas", "Atendidas", "Não Atendidas", "Taxa Atendimento (%)", "TMA", "TME"];
+      const header = ["DAC", "Ano", "Mês", "Recebidas", "Atendidas", "Não Atendidas", "Taxa Atendimento (%)"];
       const lines = [header.join(";")];
       rows.forEach(r => {
         lines.push([
           r.dac, r.ano, r.mes, r.recebidas, r.atendidas, r.nao_atendidas,
-          r.taxa.toFixed(2).replace(".", ","),
-          fmtTime(r.tma_sec), fmtTime(r.tme_sec)
+          r.taxa.toFixed(2).replace(".", ",")
         ].join(";"));
       });
       const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
