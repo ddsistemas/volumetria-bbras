@@ -230,7 +230,7 @@
           <div class="w-full bg-slate-100 rounded-full h-2 mt-2.5 overflow-hidden">
             <div id="kpiTaxaBar" class="bg-emerald-500 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
           </div>
-          <p class="text-[11px] text-slate-500 mt-1">Atendidas ÷ Recebidas (ponderado)</p>
+          <p class="text-[11px] text-slate-500 mt-1">Atendidas / Recebidas</p>
         </div>
       </div>
     </section>
@@ -401,7 +401,7 @@
         const maxMonth = year === 2026 ? 9 : 12;
         for (let m = 1; m <= maxMonth; m++) {
           const mes = monthNames[m - 1];
-          for (const dac of ["N1", "SAC", "Suporte à Hospedagem", "BAC"]) {
+          for (const dac of ["N1", "SAC", "Suporte à Hospedagem"]) {
             // Na base original, 2020 tem apenas N1
             if (year === 2020 && dac !== "N1") continue;
 
@@ -439,9 +439,10 @@
     // =========================================================================
     // ESTADO DA APLICAÇÃO (Inicia exatamente como no modelo do Power BI)
     // =========================================================================
+    const CURRENT_YEAR = YEARS.includes(new Date().getFullYear()) ? new Date().getFullYear() : YEARS[0];
     let selectedDac = "N1";
-    let selectedYears = new Set([2019, 2020, 2021, 2022, 2023, 2024, 2025]);
-    let selectedMonths = new Set(["Novembro"]);
+    let selectedYears = new Set([CURRENT_YEAR]);
+    let selectedMonths = new Set(MONTHS_ALPHA);
     let selectedMetric = "recebidas";
     let dacCompareMode = "taxa"; // 'taxa' | 'volume'
     let sortCol = "ano";
@@ -990,7 +991,7 @@
         if (selectedMonths.size > 0 && !selectedMonths.has(d.mes)) return false;
         return true;
       });
-      const dacNames = [...new Set(allDacRows.map(d => d.dac))].sort();
+      const dacNames = [...new Set(allDacRows.map(d => d.dac))].filter(n => n.toUpperCase() !== "BAC").sort();
       const dacStats = dacNames.map(name => {
         const rows = allDacRows.filter(d => d.dac === name);
         const rec = rows.reduce((s, r) => s + r.recebidas, 0);
@@ -1195,8 +1196,8 @@
     // Resetar e Exportar
     document.getElementById("btnReset").addEventListener("click", () => {
       selectedDac = "N1";
-      selectedYears = new Set([2019, 2020, 2021, 2022, 2023, 2024, 2025]);
-      selectedMonths = new Set(["Novembro"]);
+      selectedYears = new Set([CURRENT_YEAR]);
+      selectedMonths = new Set(MONTHS_ALPHA);
       selectedMetric = "recebidas";
       document.getElementById("searchInput").value = "";
       syncDacPills();
