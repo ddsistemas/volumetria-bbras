@@ -179,11 +179,11 @@
         </div>
       </div>
 
-      <!-- KPI 2: Diferença / Variação YoY -->
+      <!-- KPI 2: Diferença / Variação -->
       <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 flex flex-col justify-between relative overflow-hidden">
         <div id="kpiDiffBar" class="absolute top-0 left-0 right-0 h-1 bg-slate-300"></div>
         <div class="flex items-center justify-between">
-          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Variação YoY</span>
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Variação</span>
           <span id="kpiDiffIconWrap" class="p-2 rounded-xl bg-slate-100 text-slate-600">
             <i id="kpiDiffIcon" data-lucide="trending-down" class="w-4 h-4"></i>
           </span>
@@ -500,16 +500,42 @@
     // =========================================================================
     // LEITURA AUTOMÁTICA DO ./Base.xlsx VIA SHEETJS
     // =========================================================================
-    function setStatusBadge(isOnline, count) {
+    function formatDateTimeBR(dateObj) {
+      if (!(dateObj instanceof Date) || isNaN(dateObj.getTime())) return null;
+      const d = dateObj.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" });
+      const t = dateObj.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+      return `${d} às ${t}`;
+    }
+
+    async function fetchGitHubLastCommitDate(filePath = "Base.xlsx") {
+      try {
+        const host = window.location.hostname || "";
+        if (!host.endsWith(".github.io")) return null;
+        const owner = host.split(".")[0];
+        const pathParts = (window.location.pathname || "/").split("/").filter(Boolean);
+        const repo = pathParts[0] || `${owner}.github.io`;
+        const apiUrl = `https://api.github.com/repos/${owner}/${repo}/commits?path=${encodeURIComponent(filePath)}&per_page=1`;
+        const res = await fetch(apiUrl, { cache: "no-store" });
+        if (!res.ok) return null;
+        const commits = await res.json();
+        const commitDateStr = commits?.[0]?.commit?.committer?.date || commits?.[0]?.commit?.author?.date;
+        if (!commitDateStr) return null;
+        return new Date(commitDateStr);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function setStatusBadge(isOnline, count, updatedDate = null) {
       const badge = document.getElementById("dataStatusBadge");
       const dot = document.getElementById("dataStatusDot");
       const text = document.getElementById("dataStatusText");
 
       if (isOnline) {
-        const now = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+        const formatted = formatDateTimeBR(updatedDate || new Date());
         badge.className = "inline-flex items-center gap-2 bg-emerald-500/20 border border-emerald-400/40 text-emerald-100 text-xs font-semibold px-3.5 py-1.5 rounded-full backdrop-blur-sm transition-colors";
         dot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
-        text.textContent = `Base.xlsx online • ${count} reg. • ${now}`;
+        text.textContent = `Base.xlsx online • ${count} reg. • Atualizado em ${formatted}`;
       } else {
         badge.className = "inline-flex items-center gap-2 bg-amber-500/20 border border-amber-400/40 text-amber-100 text-xs font-semibold px-3.5 py-1.5 rounded-full backdrop-blur-sm transition-colors";
         dot.className = "w-2 h-2 rounded-full bg-amber-400";
@@ -551,8 +577,37 @@
         if (!response.ok) {
           throw new Error("Base.xlsx não encontrada (HTTP " + response.status + ")");
         }
+
+        // 1. Tenta obter a data de modificação pelo cabeçalho HTTP last-modified
+        let lastUpdatedDate = null;
+        const headerLastMod = response.headers.get("last-modified");
+        if (headerLastMod) {
+          const d = new Date(headerLastMod);
+          if (!isNaN(d.getTime())) lastUpdatedDate = d;
+        }
+
         const arrayBuffer = await response.arrayBuffer();
         const workbook = XLSX.read(arrayBuffer, { type: "array", cellDates: false });
+
+        // 2. Fallback: metadados internos do arquivo Excel via SheetJS
+        if (!lastUpdatedDate) {
+          const propDate = workbook.Props?.ModifiedDate || workbook.Props?.CreatedDate;
+          if (propDate) {
+            const d = propDate instanceof Date ? propDate : new Date(propDate);
+            if (!isNaN(d.getTime())) lastUpdatedDate = d;
+          }
+        }
+
+        // 3. Fallback: data do último commit de Base.xlsx via API pública do GitHub
+        if (!lastUpdatedDate) {
+          lastUpdatedDate = await fetchGitHubLastCommitDate("Base.xlsx");
+        }
+
+        // 4. Fallback final: data/hora atual
+        if (!lastUpdatedDate) {
+          lastUpdatedDate = new Date();
+        }
+
         const firstSheet = workbook.SheetNames[0];
         const worksheet = workbook.Sheets[firstSheet];
         const jsonRows = XLSX.utils.sheet_to_json(worksheet, { defval: "" });
@@ -585,7 +640,7 @@
         }
 
         RAW_DATA = parsed;
-        setStatusBadge(true, RAW_DATA.length);
+        setStatusBadge(true, RAW_DATA.length, lastUpdatedDate);
       } catch (err) {
         console.warn("Usando base interna (fallback offline):", err.message);
         RAW_DATA = [...FALLBACK_DATA];
@@ -632,7 +687,9 @@
         const y = Number(btn.getAttribute("data-year"));
         const active = selectedYears.has(y);
         btn.className = "px-3 py-1 rounded-md text-xs font-bold transition-all cursor-pointer border " +
-          (active ? "bg-slate-900 text-white border-slate-900 shadow-sm" : "bg-white text-slate-600 border-slate-300 hover:bg-slate-100");
+          (active
+            ? "bg-[#0f172a] text-white border-[#0f172a] shadow-sm"
+            : "bg-white text-[#1e293b] border-[#cbd5e1] hover:bg-[#f1f5f9]");
       });
     }
 
