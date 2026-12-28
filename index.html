@@ -263,7 +263,7 @@
       <!-- Evolução Histórica Anual -->
       <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
         <div class="mb-3">
-          <h2 class="text-sm font-bold text-slate-900">Evolução Histórica Anual</h2>
+          <h2 class="text-sm font-bold text-slate-900">Desempenho no Período Selecionado</h2>
           <p class="text-xs text-slate-500">Recebidas vs Atendidas para o serviço e meses selecionados</p>
         </div>
         <div class="relative h-[260px] w-full">
@@ -916,7 +916,7 @@
                 if (selectedMetric === "taxa") return val.toFixed(1).replace(".", ",") + "%";
                 return Math.round(val).toLocaleString("pt-BR");
               },
-              display: activeMonths.length <= 4
+              display: true
             }
           },
           scales: {
@@ -1080,11 +1080,13 @@
       tbody.innerHTML = "";
 
       rows.forEach(r => {
-        const pillClass = r.taxa >= 90
-          ? "bg-emerald-50 text-emerald-700"
-          : r.taxa >= 80
-          ? "bg-amber-50 text-amber-700"
-          : "bg-rose-50 text-rose-700";
+        const dacUpper = r.dac.trim().toUpperCase();
+        const isBelowTarget =
+          (dacUpper === "N1" && r.taxa < 96) ||
+          ((dacUpper === "SAC" || dacUpper === "SUPORTE À HOSPEDAGEM" || dacUpper === "SUPORTE A HOSPEDAGEM") && r.taxa < 92);
+        const pillClass = isBelowTarget
+          ? "bg-rose-50 text-rose-700"
+          : "bg-emerald-50 text-emerald-700";
 
         const tr = document.createElement("tr");
         tr.className = "hover:bg-slate-50 transition-colors";
